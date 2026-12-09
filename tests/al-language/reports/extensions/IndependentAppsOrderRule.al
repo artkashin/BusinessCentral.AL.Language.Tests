@@ -225,4 +225,67 @@ codeunit 62361 "RPT Order Rule Tests"
 
     var
         HandlerLog: Text;
+
+    [Test]
+    procedure Report_SaveAsXml_FiveIndependentAppsAddsColumnsInAppIdOrder()
+    var
+        Observer: Codeunit "Probe Observer";
+        Dataset: Codeunit "W3 Dataset";
+        Xml: Text;
+    begin
+        Initialize();
+        Observer.Observe('saved', Format(Dataset.Save(Report::"RPT XA Five App Order", '', Xml)));
+        Observer.Observe('columns', Columns(Xml));
+        Observer.Expect('saved', 'Yes');
+        Observer.Expect('columns', 'HeadNo,EFiveCol,QFiveCol,BFiveCol,DFiveCol,FFiveCol,');
+        Observer.Verify();
+    end;
+
+    [Test]
+    procedure Report_SaveAsXml_FiveIndependentAppsRunsTriggersInAppIdOrder()
+    var
+        Observer: Codeunit "Probe Observer";
+        Dataset: Codeunit "W3 Dataset";
+        Xml: Text;
+    begin
+        Initialize();
+        Observer.Observe('saved', Format(Dataset.Save(Report::"RPT XA Five App Order", '', Xml)));
+        ObserveFiveAppLog(Observer);
+        Observer.Verify();
+    end;
+
+    [Test]
+    procedure Report_SaveAsXmlWithRecordRef_FiveIndependentAppsRunsTriggersInAppIdOrder()
+    var
+        Observer: Codeunit "Probe Observer";
+        Buffer: Codeunit "Temp Blob";
+        Head: Record Integer;
+        Source: RecordRef;
+        Output: OutStream;
+    begin
+        Initialize();
+        Head.SetRange(Number, 1);
+        Source.GetTable(Head);
+        Buffer.CreateOutStream(Output);
+        Observer.Observe('saved', Format(Report.SaveAs(Report::"RPT XA Five App Order", '', ReportFormat::Xml, Output, Source)));
+        Source.Close();
+        ObserveFiveAppLog(Observer);
+        Observer.Verify();
+    end;
+
+    local procedure ObserveFiveAppLog(var Observer: Codeunit "Probe Observer")
+    var
+        Log: Codeunit "RPT XA Indep Log";
+    begin
+        Observer.Observe('trigger order', Log.Take());
+        Observer.Expect('saved', 'Yes');
+        Observer.Expect('trigger order', 'E:pre;Q:pre;B:pre;D:pre;F:pre;E:row;Q:row;B:row;D:row;F:row;');
+    end;
+
+    local procedure Initialize()
+    var
+        Log: Codeunit "RPT XA Indep Log";
+    begin
+        Log.Take();
+    end;
 }
