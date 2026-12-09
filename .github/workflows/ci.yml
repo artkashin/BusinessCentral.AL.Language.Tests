@@ -394,7 +394,7 @@ jobs:
       contents: read
       actions: write
     with:
-      shards:               ${{ toJson(fromJson(needs.prepare.outputs.shards)[matrix.bc_version]['tests/al-language']) }}
+      shards:               ${{ toJson(fromJson(needs.prepare.outputs.shards)[matrix.bc_version]['verification/native-report-five/al-language']) }}
       runner_image:         "ghcr.io/aldevtools/msdyn365bc.on.linux/bc-runner:rdlc-b657927202fbffd543c38661255a2a532dbb62aa"
       # The company shards copy a company dozens of times in one container, each copy a table per table of the app. At
       # bc-linux's default of 2048 MB, SQL Server fails them with error 701 after 12 to 18 copies (issue 1919). The runner has 16 GB.
@@ -422,7 +422,7 @@ jobs:
       # variable, ClearSharedCodeunitWalkShapesCall.al); a codeunit in the range that reports no result at all
       # fails the leg ("5 codeunit(s) produced NO result", run 39203765648). On a pull request the prepare job may pass
       # only the selected codeunits instead (CONTRIBUTING.md, "Test selection in CI"); the same holds for the jobs below.
-      codeunit_range:       ${{ fromJson(needs.prepare.outputs.subset)['tests/al-language'] || '50000..54939|54941..75019|75025..99999' }}
+      codeunit_range:       ${{ fromJson(needs.prepare.outputs.subset)['verification/native-report-five/al-language'] || '50000..54939|54941..75019|75025..99999' }}
       preprocessor_symbols: ${{ matrix.preprocessor_symbols }}
       al_tool_version:      "30.0.43.45776-beta"
       runtime_version:      ${{ matrix.runtime }}
