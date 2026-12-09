@@ -565,4 +565,47 @@ codeunit 96380 "FLN Date Lengths"
                 Got := Format(ClosingDate(0D), 10);
         end;
     end;
+
+    [Test]
+    procedure Date_Format_UndefinedAtWidthNineReturnsSpaces()
+    var
+        Observer: Codeunit "Probe Observer";
+    begin
+        Initialize();
+        Observer.Observe('literal', '[' + Format(0D, 9, 0) + ']');
+        Observer.Observe('field', '[' + Format(WidthHolder."Start Date", 9, 0) + ']');
+        Observer.Expect('literal', '[         ]');
+        Observer.Expect('field', '[         ]');
+        Observer.Verify();
+    end;
+
+    [Test]
+    procedure Date_Format_EightCharactersAtWidthNinePadsOnLeft()
+    var
+        Observer: Codeunit "Probe Observer";
+        PreviousLanguage: Integer;
+        FirstDate: Text;
+        SecondDate: Text;
+    begin
+        Initialize();
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        WidthHolder."Defined Date" := 20240115D;
+        FirstDate := Format(WidthHolder."Defined Date", 9, 0);
+        SecondDate := Format(20271103D, 9, 0);
+        GlobalLanguage(PreviousLanguage);
+        Observer.Observe('field', '[' + FirstDate + ']');
+        Observer.Observe('literal', '[' + SecondDate + ']');
+        Observer.Expect('field', '[ 01/15/24]');
+        Observer.Expect('literal', '[ 11/03/27]');
+        Observer.Verify();
+    end;
+
+    local procedure Initialize()
+    begin
+        WidthHolder.DeleteAll();
+    end;
+
+    var
+        WidthHolder: Record "FLN Date Holder";
 }
