@@ -154,7 +154,9 @@ jobs:
         run: python3 .github/scripts/test-cross-pr-object-ids.py
 
       # This tree against master, and against itself.
-      - run: python3 .github/scripts/check-object-ids.py .
+      - run: |
+          python3 .github/scripts/check-object-ids.py tests
+          python3 .github/scripts/check-object-ids.py verification/report-pdf-crlf/al-language
 
       # A test must not filter object ids over a range that another file can add to: CI does not run it again
       # when an object is added there (CONTRIBUTING.md, standing rule 10).
@@ -392,7 +394,7 @@ jobs:
       contents: read
       actions: write
     with:
-      shards:               ${{ toJson(fromJson(needs.prepare.outputs.shards)[matrix.bc_version]['tests/al-language']) }}
+      shards:               ${{ toJson(fromJson(needs.prepare.outputs.shards)[matrix.bc_version]['verification/report-pdf-crlf/al-language']) }}
       runner_image:         "ghcr.io/aldevtools/msdyn365bc.on.linux/bc-runner:rdlc-b657927202fbffd543c38661255a2a532dbb62aa"
       # The company shards copy a company dozens of times in one container, each copy a table per table of the app. At
       # bc-linux's default of 2048 MB, SQL Server fails them with error 701 after 12 to 18 copies (issue 1919). The runner has 16 GB.
@@ -404,21 +406,8 @@ jobs:
       # chosen for the cross-app subscriber order probe. D depends on A only and nothing depends on D; it is published right after A,
       # before B, on purpose (subscriber order of apps that do not depend on each other). Every job that compiles al-language lists
       # them, in this order.
-      app_dirs: |
-        tests/al-language-internals-fixture
-        tests/al-language-xapp-a
-        tests/al-language-xapp-d
-        tests/al-language-xapp-b
-        tests/al-language-xapp-c
-        tests/al-language-xapp-n
-        tests/al-language-xapp-t
-        tests/al-language-xapp-e
-        tests/al-language-xapp-p
-        tests/al-language-xapp-q
-        tests/al-language-xapp-r
-        tests/al-language-xapp-m
-        tests/al-language-xapp-f
-      test_app_dirs:        "tests/al-language"
+      app_dirs:             ""
+      test_app_dirs:        "verification/report-pdf-crlf/al-language"
       # The quoted range after || is this job's full range. Every job's full range is 50000..99999, every id a test app
       # can use, so a new id block never needs an edit here (the runner reads the Subtype = Test codeunits of the test
       # app's own .app and intersects them with this range; the other apps' ids in the span cost nothing). Left out:
@@ -427,7 +416,7 @@ jobs:
       # variable, ClearSharedCodeunitWalkShapesCall.al); a codeunit in the range that reports no result at all
       # fails the leg ("5 codeunit(s) produced NO result", run 39203765648). On a pull request the prepare job may pass
       # only the selected codeunits instead (CONTRIBUTING.md, "Test selection in CI"); the same holds for the jobs below.
-      codeunit_range:       ${{ fromJson(needs.prepare.outputs.subset)['tests/al-language'] || '50000..54939|54941..75019|75025..99999' }}
+      codeunit_range:       ${{ fromJson(needs.prepare.outputs.subset)['verification/report-pdf-crlf/al-language'] || '50000..54939|54941..75019|75025..99999' }}
       preprocessor_symbols: ${{ matrix.preprocessor_symbols }}
       al_tool_version:      "30.0.43.45776-beta"
       runtime_version:      ${{ matrix.runtime }}

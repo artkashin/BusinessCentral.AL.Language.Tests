@@ -1,0 +1,16 @@
+{
+  "id": "61cdad88-74de-4d77-9d51-cc7bfe1560e4",
+  "name": "Neutral Report Line Breaks",
+  "publisher": "Neutral Fixtures",
+  "version": "1.0.0.0",
+  "platform": "27.0.0.0",
+  "application": "27.0.0.0",
+  "runtime": "16.0",
+  "target": "Cloud",
+  "idRanges": [
+    {
+      "from": 52010,
+      "to": 52014
+    }
+  ]
+}
