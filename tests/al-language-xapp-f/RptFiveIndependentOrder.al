@@ -27,3 +27,14 @@ reportextension 56311 "RPT XA Five Order F" extends "RPT XA Five App Order"
     var
         Log: Codeunit "RPT XA Indep Log";
 }
+
+reportextension 61199 "RPT XA Five Places F" extends "RPT XA Five App Placements"
+{
+    trigger OnPreReport()
+    begin
+        Log.Add('F:pre');
+    end;
+
+    var
+        Log: Codeunit "RPT XA Indep Log";
+}

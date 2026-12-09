@@ -6,6 +6,7 @@
 report 97997 "RPT XA Five App Order"
 {
     UsageCategory = None;
+    DefaultRenderingLayout = FiveWord;
 
     dataset
     {
@@ -13,6 +14,35 @@ report 97997 "RPT XA Five App Order"
         {
             DataItemTableView = sorting(Number) where(Number = const(1));
             column(HeadNo; Number) { }
+        }
+    }
+
+    rendering
+    {
+        layout(FiveWord)
+        {
+            Type = Word;
+            // Reuses the static text layout from layouts-html-text/HtDefaults.docx.
+            LayoutFile = './RptFiveIndependentOrder.docx';
+        }
+    }
+}
+
+report 97999 "RPT XA Five App Placements"
+{
+    UsageCategory = None;
+
+    dataset
+    {
+        dataitem(Root; Integer)
+        {
+            DataItemTableView = sorting(Number) where(Number = const(1));
+            column(RootNo; Number) { }
+            dataitem(Anchor; Integer)
+            {
+                DataItemTableView = sorting(Number) where(Number = const(1));
+                column(AnchorNo; Number) { }
+            }
         }
     }
 }
