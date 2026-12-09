@@ -3,12 +3,6 @@
   "name": "AL Language Coverage Tests",
   "publisher": "AL Language",
   "version": "1.0.0.0",
-  "brief": "Executable proof that the AL language works correctly against a real BC instance.",
-  "description": "Ground-up test suite covering the in-scope AL language surface. Every test proves one documented behavior. Designed to run against a local BC Docker container, not the AL Runner.",
-  "privacyStatement": "",
-  "EULA": "",
-  "help": "",
-  "url": "",
   "platform": "27.0.0.0",
   "application": "27.0.0.0",
   "dependencies": [
@@ -60,10 +54,6 @@
       "publisher": "Quebec Probe Publisher",
       "version": "1.0.0.0"
     }
-  ],
-  "screenshots": [],
-  "resourceFolders": [
-    "session/res"
   ],
   "idRanges": [
     {

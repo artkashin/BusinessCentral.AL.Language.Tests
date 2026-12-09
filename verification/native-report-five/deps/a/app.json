@@ -3,12 +3,6 @@
   "name": "AL Language XApp A",
   "publisher": "AL Language",
   "version": "1.0.0.0",
-  "brief": "Cross-app fixture A: the base app of the cross-app fixtures.",
-  "description": "Holds the integration event of the cross-app subscriber order probe, tables that other apps extend, and a Company Triggers counter. Depends on no app. The AL Language Coverage Tests app and the other cross-app fixtures depend on it. The app id, name and publisher are fixed on purpose: they decide the candidate orders of the cross-app subscriber order probe (CONTRIBUTING.md, \"Multi-app fixtures\"). Do not change them.",
-  "privacyStatement": "",
-  "EULA": "",
-  "help": "",
-  "url": "",
   "platform": "27.0.0.0",
   "dependencies": [
     {
@@ -24,7 +18,6 @@
       "version": "27.0.0.0"
     }
   ],
-  "screenshots": [],
   "idRanges": [
     {
       "from": 54100,

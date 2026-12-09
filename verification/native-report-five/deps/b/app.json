@@ -3,12 +3,6 @@
   "name": "AL Language XApp B",
   "publisher": "Zulu Probe Publisher",
   "version": "1.0.0.0",
-  "brief": "Cross-app fixture B: extends the objects of cross-app fixture A.",
-  "description": "Table extensions of cross-app fixture A's tables, a page with a protected variable whose type comes from the AL Internals Test Fixture app, and subscribers of the cross-app order probe. Depends on cross-app fixture A and the AL Internals Test Fixture. The app id, name and publisher are fixed on purpose: they decide the candidate orders of the cross-app subscriber order probe (CONTRIBUTING.md, \"Multi-app fixtures\"). Do not change them.",
-  "privacyStatement": "",
-  "EULA": "",
-  "help": "",
-  "url": "",
   "platform": "27.0.0.0",
   "dependencies": [
     {
@@ -30,7 +24,6 @@
       "version": "27.0.0.0"
     }
   ],
-  "screenshots": [],
   "idRanges": [
     {
       "from": 54120,
