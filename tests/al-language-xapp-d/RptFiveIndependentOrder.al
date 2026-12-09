@@ -27,3 +27,26 @@ reportextension 61191 "RPT XA Five Order D" extends "RPT XA Five App Order"
     var
         Log: Codeunit "RPT XA Indep Log";
 }
+
+reportextension 61192 "RPT XA Five Places D" extends "RPT XA Five App Placements"
+{
+    dataset
+    {
+        addafter(Anchor)
+        {
+            dataitem(AfterAnchor; Integer)
+            {
+                DataItemTableView = sorting(Number) where(Number = const(1));
+                column(AfterAnchorNo; Number) { }
+            }
+        }
+    }
+
+    trigger OnPreReport()
+    begin
+        Log.Add('D:pre');
+    end;
+
+    var
+        Log: Codeunit "RPT XA Indep Log";
+}

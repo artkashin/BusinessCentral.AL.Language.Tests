@@ -273,6 +273,54 @@ codeunit 62361 "RPT Order Rule Tests"
         Observer.Verify();
     end;
 
+
+    [Test]
+    procedure Report_SaveAsXml_FiveIndependentAppsKeepDataItemPlacements()
+    var
+        Observer: Codeunit "Probe Observer";
+        Dataset: Codeunit "W3 Dataset";
+        Document: XmlDocument;
+        Items: XmlNodeList;
+        Item: XmlNode;
+        Name: XmlAttribute;
+        Xml: Text;
+        Order: Text;
+    begin
+        Initialize();
+        Observer.Observe('saved', Format(Dataset.Save(Report::"RPT XA Five App Placements", '', Xml)));
+        if not XmlDocument.ReadFrom(Xml, Document) then
+            Error('The saved report did not contain XML.');
+        Document.SelectNodes('//*[local-name()="DataItem"]', Items);
+        foreach Item in Items do
+            if Item.AsXmlElement().Attributes().Get('name', Name) then
+                Order += Name.Value() + ',';
+        Observer.Observe('placement', Order);
+        Observer.Expect('saved', 'Yes');
+        Observer.Expect('placement', 'Root,FirstChild,BeforeAnchor,Anchor,AfterAnchor,');
+        Observer.Verify();
+    end;
+
+    [Test]
+    procedure Report_SaveAsPdfWithRecordRef_FiveIndependentAppsRunsTriggersInAppIdOrder()
+    var
+        Observer: Codeunit "Probe Observer";
+        Buffer: Codeunit "Temp Blob";
+        Head: Record Integer;
+        Source: RecordRef;
+        Output: OutStream;
+    begin
+        Initialize();
+        Head.SetRange(Number, 1);
+        Source.GetTable(Head);
+        Buffer.CreateOutStream(Output);
+        Observer.Observe('saved', Format(Report.SaveAs(Report::"RPT XA Five App Order", '', ReportFormat::Pdf, Output, Source)));
+        Source.Close();
+        Observer.Observe('has output', Format(Buffer.HasValue()));
+        Observer.Expect('has output', 'Yes');
+        ObserveFiveAppLog(Observer);
+        Observer.Verify();
+    end;
+
     local procedure ObserveFiveAppLog(var Observer: Codeunit "Probe Observer")
     var
         Log: Codeunit "RPT XA Indep Log";
