@@ -250,6 +250,7 @@ codeunit 62361 "RPT Order Rule Tests"
     begin
         Initialize();
         Observer.Observe('saved', Format(Dataset.Save(Report::"RPT XA Five App Order", '', Xml)));
+        Observer.Expect('saved', 'Yes');
         ObserveFiveAppLog(Observer);
         Observer.Verify();
     end;
@@ -269,6 +270,7 @@ codeunit 62361 "RPT Order Rule Tests"
         Buffer.CreateOutStream(Output);
         Observer.Observe('saved', Format(Report.SaveAs(Report::"RPT XA Five App Order", '', ReportFormat::Xml, Output, Source)));
         Source.Close();
+        Observer.Expect('saved', 'Yes');
         ObserveFiveAppLog(Observer);
         Observer.Verify();
     end;
@@ -316,6 +318,7 @@ codeunit 62361 "RPT Order Rule Tests"
         Observer.Observe('saved', Format(Report.SaveAs(Report::"RPT XA Five App Order", '', ReportFormat::Pdf, Output, Source)));
         Source.Close();
         Observer.Observe('has output', Format(Buffer.HasValue()));
+        Observer.Expect('saved', 'Yes');
         Observer.Expect('has output', 'Yes');
         ObserveFiveAppLog(Observer);
         Observer.Verify();
@@ -326,7 +329,6 @@ codeunit 62361 "RPT Order Rule Tests"
         Log: Codeunit "RPT XA Indep Log";
     begin
         Observer.Observe('trigger order', Log.Take());
-        Observer.Expect('saved', 'Yes');
         Observer.Expect('trigger order', 'E:pre;Q:pre;B:pre;D:pre;F:pre;E:row;Q:row;B:row;D:row;F:row;');
     end;
 
