@@ -444,4 +444,33 @@ codeunit 55193 "Neutral Runtime Probe Tests"
         Detail.Insert();
         Commit();
     end;
+
+    [Test]
+    procedure Issue7882DirectLinkedPartKeepsCommittedWrite()
+    var
+        Header: Record "Action Header Row";
+        Document: TestPage "Action Header Document";
+    begin
+        SeedOlderDocument(Header, 1);
+        Document.OpenView();
+        Document.GoToRecord(Header);
+        Document.CalculateAndWrite.Invoke();
+        Header.Get(1);
+        Header.TestField(Description, 'Written by action');
+        Document.Description.AssertEquals('Written by action');
+        Document.Close();
+    end;
+
+    local procedure SeedOlderDocument(var Header: Record "Action Header Row"; Id: Integer)
+    var
+        Link: Record "Action Link Row";
+    begin
+        Header.Id := Id;
+        Header.Description := 'Original';
+        Header.Insert();
+        Link.Id := Id;
+        Link.Code := 'RELATED';
+        Link.Insert();
+        Commit();
+    end;
 }
