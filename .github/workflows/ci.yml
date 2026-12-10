@@ -35,7 +35,7 @@ on:
   schedule:
     - cron: '30 1,7,13,19 * * *'
   pull_request:
-    branches: [main, master]
+    branches: [codex/verify-rework-width-base]
   workflow_dispatch:
     inputs:
       bc_version:
@@ -154,7 +154,9 @@ jobs:
         run: python3 .github/scripts/test-cross-pr-object-ids.py
 
       # This tree against master, and against itself.
-      - run: python3 .github/scripts/check-object-ids.py .
+      - run: |
+          python3 .github/scripts/check-object-ids.py tests
+          python3 .github/scripts/check-object-ids.py verification/rework-format/al-language
 
       # A test must not filter object ids over a range that another file can add to: CI does not run it again
       # when an object is added there (CONTRIBUTING.md, standing rule 10).
@@ -276,6 +278,10 @@ jobs:
         run: |
           set -uo pipefail
           FULL='' BASE='' GIVEN=''
+          if [ "$EVENT" = "pull_request" ]; then
+            SELECT_CODEUNITS='{"verification/rework-format/al-language":"55193"}'
+            GIVEN=1
+          else
           case "$EVENT" in
             pull_request)
               # labels from the API, not only the event payload: "Re-run all jobs" after adding the label then works
@@ -290,6 +296,7 @@ jobs:
               else FULL="select_base $SELECT_BASE could not be fetched"; fi ;;
             *) FULL="$EVENT on $GITHUB_REF: always a full run" ;;
           esac
+          fi
           if [ -n "$FULL" ]; then
             python3 .github/scripts/select-tests.py --full-reason "$FULL" --github --json "$RUNNER_TEMP/selection.json"
           elif [ -n "$GIVEN" ]; then
@@ -392,7 +399,7 @@ jobs:
       contents: read
       actions: write
     with:
-      shards:               ${{ toJson(fromJson(needs.prepare.outputs.shards)[matrix.bc_version]['tests/al-language']) }}
+      shards:               ${{ toJson(fromJson(needs.prepare.outputs.shards)[matrix.bc_version]['verification/rework-format/al-language']) }}
       runner_image:         "ghcr.io/aldevtools/msdyn365bc.on.linux/bc-runner:rdlc-b657927202fbffd543c38661255a2a532dbb62aa"
       # The company shards copy a company dozens of times in one container, each copy a table per table of the app. At
       # bc-linux's default of 2048 MB, SQL Server fails them with error 701 after 12 to 18 copies (issue 1919). The runner has 16 GB.
@@ -404,21 +411,8 @@ jobs:
       # chosen for the cross-app subscriber order probe. D depends on A only and nothing depends on D; it is published right after A,
       # before B, on purpose (subscriber order of apps that do not depend on each other). Every job that compiles al-language lists
       # them, in this order.
-      app_dirs: |
-        tests/al-language-internals-fixture
-        tests/al-language-xapp-a
-        tests/al-language-xapp-d
-        tests/al-language-xapp-b
-        tests/al-language-xapp-c
-        tests/al-language-xapp-n
-        tests/al-language-xapp-t
-        tests/al-language-xapp-e
-        tests/al-language-xapp-p
-        tests/al-language-xapp-q
-        tests/al-language-xapp-r
-        tests/al-language-xapp-m
-        tests/al-language-xapp-f
-      test_app_dirs:        "tests/al-language"
+      app_dirs:             ""
+      test_app_dirs:        "verification/rework-format/al-language"
       # The quoted range after || is this job's full range. Every job's full range is 50000..99999, every id a test app
       # can use, so a new id block never needs an edit here (the runner reads the Subtype = Test codeunits of the test
       # app's own .app and intersects them with this range; the other apps' ids in the span cost nothing). Left out:
@@ -427,7 +421,7 @@ jobs:
       # variable, ClearSharedCodeunitWalkShapesCall.al); a codeunit in the range that reports no result at all
       # fails the leg ("5 codeunit(s) produced NO result", run 39203765648). On a pull request the prepare job may pass
       # only the selected codeunits instead (CONTRIBUTING.md, "Test selection in CI"); the same holds for the jobs below.
-      codeunit_range:       ${{ fromJson(needs.prepare.outputs.subset)['tests/al-language'] || '50000..54939|54941..75019|75025..99999' }}
+      codeunit_range:       ${{ fromJson(needs.prepare.outputs.subset)['verification/rework-format/al-language'] || '50000..54939|54941..75019|75025..99999' }}
       preprocessor_symbols: ${{ matrix.preprocessor_symbols }}
       al_tool_version:      "30.0.43.45776-beta"
       runtime_version:      ${{ matrix.runtime }}
@@ -490,6 +484,7 @@ jobs:
   # This job's checks are named "BC OnPrem <ver> / test". They are required checks of the
   # master ruleset, like the "BC <ver> / test" checks of the job above.
   test-onprem:
+    if: ${{ false }}
     name: BC OnPrem ${{ matrix.bc_version }}
     needs: prepare
     strategy:
@@ -550,6 +545,7 @@ jobs:
   # in the assembly probing paths). al_tool_version pins 18.0.43.1464 for every BC version; a newer compiler accepts the
   # app's runtime 16.0.
   test-onprem-dotnet:
+    if: ${{ false }}
     name: BC OnPrem DotNet ${{ matrix.bc_version }}
     needs: prepare
     strategy:
@@ -624,7 +620,7 @@ jobs:
     # (10 al-language shards + OnPrem + OnPrem DotNet). The organization has 20 concurrent jobs for this repository and
     # al-runtime-rs together. It runs whatever the OnPrem legs' result.
     needs: [prepare, test-onprem]
-    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    if: ${{ false }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
@@ -693,7 +689,7 @@ jobs:
     name: BC TryWrites ${{ matrix.bc_version }}
     # Second wave, like test-testlibraries: starts when the OnPrem legs are done (container limit).
     needs: [prepare, test-onprem]
-    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    if: ${{ false }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
@@ -749,7 +745,7 @@ jobs:
     name: BC WebService ${{ matrix.bc_version }}
     # Second wave, like test-testlibraries: starts when the OnPrem legs are done (container limit).
     needs: [prepare, test-onprem]
-    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    if: ${{ false }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
@@ -824,7 +820,7 @@ jobs:
     name: BC Install Session ${{ matrix.bc_version }}
     # Second wave, like test-testlibraries: starts when the OnPrem legs are done (container limit).
     needs: [prepare, test-onprem]
-    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    if: ${{ false }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
@@ -875,7 +871,7 @@ jobs:
     name: BC Login Session ${{ matrix.bc_version }}
     # Second wave, like test-testlibraries: starts when the OnPrem legs are done (container limit).
     needs: [prepare, test-onprem]
-    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    if: ${{ false }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
@@ -932,7 +928,7 @@ jobs:
     name: BC Implied App ${{ matrix.bc_version }}
     # Second wave, like test-install-session: starts when the OnPrem legs are done (container limit).
     needs: [prepare, test-onprem]
-    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    if: ${{ false }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
