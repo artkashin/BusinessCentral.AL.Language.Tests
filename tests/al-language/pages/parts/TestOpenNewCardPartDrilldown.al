@@ -174,6 +174,7 @@ codeunit 59061 "PAG OpenNew Drilldown Tests"
         Initialize();
         // [GIVEN] A stored document opened with OpenNew and displaying the first package.
         OpenSavedDocument(Document);
+        Document.Scan.Value('ORDER-1');
         Document.PackageCode.AssertEquals('FIRST');
 
         // [WHEN] The part saves a second package and the host validates a variable's Value write.
@@ -195,11 +196,12 @@ codeunit 59061 "PAG OpenNew Drilldown Tests"
         Header: Record "OpenNew Refresh Header";
     begin
         Initialize();
-        // [GIVEN] A stored document still linked to its initial package.
+        // [GIVEN] The first scan used the document's initial package.
         OpenSavedDocument(Document);
-
-        // [WHEN] The scan control validates without a part drilldown.
         Document.Scan.Value('ORDER-1');
+
+        // [WHEN] A second scan validates without a part drilldown.
+        Document.Scan.Value('ORDER-2');
 
         // [THEN] The worker uses the original package.
         Header.Get('HOST');
