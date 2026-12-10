@@ -400,6 +400,19 @@ codeunit 55193 "Neutral Runtime Probe Tests"
         Host.Close();
     end;
 
+    [Test]
+    procedure CleanViewDocumentKeepsCommittedWriteAfterRestoringAField()
+    var
+        Header: Record "Neutral Action Header";
+        Host: TestPage "Neutral Action Host";
+    begin
+        InitializeActionSave(Header, 4);
+        Host.OpenView();
+        Host.GoToRecord(Header);
+        Host.WriteAfterRestoringField.Invoke();
+        VerifySaved(Header, Host);
+    end;
+
     [ModalPageHandler]
     procedure CloseWorkspace(var Workspace: TestPage "Neutral Action Modal")
     begin

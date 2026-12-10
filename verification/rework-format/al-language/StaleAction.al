@@ -102,6 +102,49 @@ page 55215 "Neutral Action Host"
             {
                 SubPageLink = Id = field(Id);
             }
+            part(Extra1; "Neutral Action Facts")
+            {
+                SubPageLink = Id = field(Id);
+            }
+            part(Extra2; "Neutral Action Facts")
+            {
+                SubPageLink = Id = field(Id);
+            }
+            part(Extra3; "Neutral Action Facts")
+            {
+                SubPageLink = Id = field(Id);
+            }
+            part(Extra4; "Neutral Action Facts")
+            {
+                SubPageLink = Id = field(Id);
+            }
+            part(Extra5; "Neutral Action Facts")
+            {
+                SubPageLink = Id = field(Id);
+            }
+            part(Extra6; "Neutral Action Facts")
+            {
+                SubPageLink = Id = field(Id);
+            }
+            part(Extra7; "Neutral Action Facts")
+            {
+                SubPageLink = Id = field(Id);
+            }
+            part(Extra8; "Neutral Action Facts")
+            {
+                SubPageLink = Id = field(Id);
+                Visible = false;
+            }
+            part(Extra9; "Neutral Action Facts")
+            {
+                SubPageLink = Id = field(Id);
+                Visible = false;
+            }
+            part(Extra10; "Neutral Action Facts")
+            {
+                SubPageLink = Id = field(Id);
+                Visible = false;
+            }
         }
     }
 }
@@ -166,7 +209,23 @@ pageextension 55218 "Neutral Action Host Ext" extends "Neutral Action Host"
                 var
                     Worker: Codeunit "Neutral Action Worker";
                 begin
+                    Rec.Description := Rec.Description;
                     Worker.ChangeDocument(Rec, true);
+                end;
+            }
+            action(WriteAfterRestoringField)
+            {
+                Caption = 'Write after restoring a field';
+                ApplicationArea = All;
+                trigger OnAction()
+                var
+                    Worker: Codeunit "Neutral Action Worker";
+                    PreviousDescription: Text[50];
+                begin
+                    PreviousDescription := Rec.Description;
+                    Rec.Description := 'Temporary action value';
+                    Rec.Description := PreviousDescription;
+                    Worker.ChangeDocument(Rec, false);
                 end;
             }
             action(WriteWithoutModal)
