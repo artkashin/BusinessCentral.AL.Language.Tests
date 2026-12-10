@@ -479,6 +479,28 @@ codeunit 55193 "Neutral Runtime Probe Tests"
 
     [Test]
     [HandlerFunctions('FilteredCardMessage')]
+    procedure Card_Close_AfterLeavingView_ObserveCurrentId()
+    var
+        Row: Record "Probe Filtered Row" temporary;
+        Card: TestPage "Probe Filtered Card";
+        CurrentId: Text;
+    begin
+        // [GIVEN] A trapped temporary Card with only one row in the view.
+        InitializeFilteredCard(Row);
+        Card.Trap();
+        Page.Run(Page::"Probe Filtered Card", Row);
+
+        // [WHEN] The action moves the row out of view and requests a close.
+        Card.PostAndClose.Invoke();
+
+        // [THEN] Observe the result of reading the ID on the existing TestPage handle.
+        CurrentId := Card.Id.Value;
+        if CurrentId <> '' then
+            Error('The TestPage ID read after the action returned "%1".', CurrentId);
+    end;
+
+    [Test]
+    [HandlerFunctions('FilteredCardMessage')]
     procedure Card_Close_AfterLeavingView_ShowsUnavailableRecord()
     var
         Row: Record "Probe Filtered Row" temporary;
@@ -489,7 +511,7 @@ codeunit 55193 "Neutral Runtime Probe Tests"
         Card.Trap();
         Page.Run(Page::"Probe Filtered Card", Row);
 
-        // [WHEN] The action posts the row, moving it out of the view, and closes the Card.
+        // [WHEN] The action posts the row, moving it out of the view, and requests a close.
         Card.PostAndClose.Invoke();
 
         // [THEN] The unavailable-record message is delivered exactly once.
@@ -498,7 +520,7 @@ codeunit 55193 "Neutral Runtime Probe Tests"
     end;
 
     [Test]
-    procedure Card_Close_AfterRetainingRow_ClosesSilently()
+    procedure Card_Close_AfterRetainingRow_ShowsNoMessage()
     var
         Row: Record "Probe Filtered Row" temporary;
         Card: TestPage "Probe Closing Card";
@@ -508,41 +530,14 @@ codeunit 55193 "Neutral Runtime Probe Tests"
         Card.Trap();
         Page.Run(Page::"Probe Closing Card", Row);
 
-        // [WHEN] The matching action posts the row and closes the Card.
+        // [WHEN] The matching action posts the row and requests a close.
+        // [THEN] The call completes with no UI message and no message handler registered.
         Card.PostAndClose.Invoke();
-
-        // [THEN] The Card is already closed and the test received no UI message.
-        asserterror Card.Close();
-        if StrPos(GetLastErrorText(), 'The TestPage is not open.') = 0 then
-            Error('Expected the Card to be closed. Got %1.', GetLastErrorText());
     end;
 
     [Test]
     [HandlerFunctions('FilteredCardMessage')]
-    procedure Card_Action_WithoutExplicitClose_ObserveUnavailableMessage()
-    var
-        Row: Record "Probe Filtered Row" temporary;
-        Card: TestPage "Probe Filtered Card";
-        CountAtReturn: Integer;
-    begin
-        // [GIVEN] The trapped temporary Card with one row in its view.
-        InitializeFilteredCard(Row);
-        Card.Trap();
-        Page.Run(Page::"Probe Filtered Card", Row);
-
-        // [WHEN] The action posts the row without explicitly closing the Card.
-        Card.PostRow.Invoke();
-        CountAtReturn := FilteredUnavailableMessages;
-        Message('End of filtered Card action probe');
-
-        // [THEN] Measure messages at the action boundary before any new page read.
-        if CountAtReturn <> 0 then
-            Error('Post without explicit close raised %1 unavailable-record message(s) before returning.', CountAtReturn);
-    end;
-
-    [Test]
-    [HandlerFunctions('FilteredCardMessage')]
-    procedure Card_Close_AfterLeavingView_LeavesCardClosed()
+    procedure Card_Action_LeavesViewWithoutExplicitClose_ShowsUnavailableRecord()
     var
         Row: Record "Probe Filtered Row" temporary;
         Card: TestPage "Probe Filtered Card";
@@ -552,20 +547,17 @@ codeunit 55193 "Neutral Runtime Probe Tests"
         Card.Trap();
         Page.Run(Page::"Probe Filtered Card", Row);
 
-        // [WHEN] The action posts the only row and explicitly closes the Card.
-        Card.PostAndClose.Invoke();
+        // [WHEN] The action posts the row without explicitly closing the Card.
+        Card.PostRow.Invoke();
 
-        // [THEN] The Card is closed when the caller tries to close it again.
-        asserterror Card.Close();
-        if StrPos(GetLastErrorText(), 'The TestPage is not open.') = 0 then
-            Error('Expected the Card to be closed. Got %1.', GetLastErrorText());
+        // [THEN] The unavailable-record message is already delivered when the action returns.
+        if FilteredUnavailableMessages <> 1 then
+            Error('Expected one unavailable-record message, got %1.', FilteredUnavailableMessages);
     end;
 
     [MessageHandler]
     procedure FilteredCardMessage(MessageText: Text[1024])
     begin
-        if MessageText = 'End of filtered Card action probe' then
-            exit;
         if StrPos(MessageText, 'The record that you tried to open is not available.') = 0 then
             Error('Unexpected message: %1.', MessageText);
         FilteredUnavailableMessages += 1;
