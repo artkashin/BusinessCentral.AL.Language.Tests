@@ -106,6 +106,9 @@ codeunit 55193 "Neutral Runtime Probe Tests"
     Subtype = Test;
     TestPermissions = Disabled;
 
+    var
+        FilteredUnavailableMessages: Integer;
+
     [Test]
     procedure RecordRefOfPreviousRowThroughTableProcedureAndVarEvent()
     var
@@ -472,5 +475,108 @@ codeunit 55193 "Neutral Runtime Probe Tests"
         Link.Code := 'RELATED';
         Link.Insert();
         Commit();
+    end;
+
+    [Test]
+    [HandlerFunctions('FilteredCardMessage')]
+    procedure Card_Close_AfterLeavingView_ShowsUnavailableRecord()
+    var
+        Row: Record "Probe Filtered Row" temporary;
+        Card: TestPage "Probe Filtered Card";
+    begin
+        // [GIVEN] A trapped temporary Card with one row in the Posted = false view.
+        InitializeFilteredCard(Row);
+        Card.Trap();
+        Page.Run(Page::"Probe Filtered Card", Row);
+
+        // [WHEN] The action posts the row, moving it out of the view, and closes the Card.
+        Card.PostAndClose.Invoke();
+
+        // [THEN] The unavailable-record message is delivered exactly once.
+        if FilteredUnavailableMessages <> 1 then
+            Error('Expected one unavailable-record message, got %1.', FilteredUnavailableMessages);
+    end;
+
+    [Test]
+    procedure Card_Close_AfterRetainingRow_ClosesSilently()
+    var
+        Row: Record "Probe Filtered Row" temporary;
+        Card: TestPage "Probe Closing Card";
+    begin
+        // [GIVEN] The same trapped Card with a view that still includes the row after posting.
+        InitializeFilteredCard(Row);
+        Card.Trap();
+        Page.Run(Page::"Probe Closing Card", Row);
+
+        // [WHEN] The matching action posts the row and closes the Card.
+        Card.PostAndClose.Invoke();
+
+        // [THEN] The Card is already closed and the test received no UI message.
+        asserterror Card.Close();
+        if StrPos(GetLastErrorText(), 'The TestPage is not open.') = 0 then
+            Error('Expected the Card to be closed. Got %1.', GetLastErrorText());
+    end;
+
+    [Test]
+    [HandlerFunctions('FilteredCardMessage')]
+    procedure Card_Action_WithoutExplicitClose_ObserveUnavailableMessage()
+    var
+        Row: Record "Probe Filtered Row" temporary;
+        Card: TestPage "Probe Filtered Card";
+        CountAtReturn: Integer;
+    begin
+        // [GIVEN] The trapped temporary Card with one row in its view.
+        InitializeFilteredCard(Row);
+        Card.Trap();
+        Page.Run(Page::"Probe Filtered Card", Row);
+
+        // [WHEN] The action posts the row without explicitly closing the Card.
+        Card.PostRow.Invoke();
+        CountAtReturn := FilteredUnavailableMessages;
+        Message('End of filtered Card action probe');
+
+        // [THEN] Measure messages at the action boundary before any new page read.
+        if CountAtReturn <> 0 then
+            Error('Post without explicit close raised %1 unavailable-record message(s) before returning.', CountAtReturn);
+    end;
+
+    [Test]
+    [HandlerFunctions('FilteredCardMessage')]
+    procedure Card_Close_AfterLeavingView_LeavesCardClosed()
+    var
+        Row: Record "Probe Filtered Row" temporary;
+        Card: TestPage "Probe Filtered Card";
+    begin
+        // [GIVEN] A trapped temporary Card with one row in the Posted = false view.
+        InitializeFilteredCard(Row);
+        Card.Trap();
+        Page.Run(Page::"Probe Filtered Card", Row);
+
+        // [WHEN] The action posts the only row and explicitly closes the Card.
+        Card.PostAndClose.Invoke();
+
+        // [THEN] The Card is closed when the caller tries to close it again.
+        asserterror Card.Close();
+        if StrPos(GetLastErrorText(), 'The TestPage is not open.') = 0 then
+            Error('Expected the Card to be closed. Got %1.', GetLastErrorText());
+    end;
+
+    [MessageHandler]
+    procedure FilteredCardMessage(MessageText: Text[1024])
+    begin
+        if MessageText = 'End of filtered Card action probe' then
+            exit;
+        if StrPos(MessageText, 'The record that you tried to open is not available.') = 0 then
+            Error('Unexpected message: %1.', MessageText);
+        FilteredUnavailableMessages += 1;
+    end;
+
+    local procedure InitializeFilteredCard(var Row: Record "Probe Filtered Row" temporary)
+    begin
+        Row.DeleteAll();
+        Clear(FilteredUnavailableMessages);
+        Row.Id := 1;
+        Row.RowKind := 7;
+        Row.Insert();
     end;
 }
