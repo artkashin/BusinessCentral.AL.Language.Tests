@@ -12,11 +12,13 @@ table 55190 "Neutral Transfer Row"
                 VerifyPrevious(Rec, xRec);
             end;
         }
+        field(3; "Group Code"; Code[10]) { }
+        field(4; "Batch Code"; Code[10]) { }
     }
 
     keys
     {
-        key(PK; Id) { Clustered = true; }
+        key(PK; Id, "Group Code", "Batch Code") { Clustered = true; }
     }
 
     local procedure VerifyPrevious(Current: Record "Neutral Transfer Row"; Previous: Record "Neutral Transfer Row")
@@ -26,9 +28,12 @@ table 55190 "Neutral Transfer Row"
         ObservedId: Integer;
         Observed: Integer;
         ObservedView: Text;
+        Fresh: Record "Neutral Transfer Row";
     begin
         if Current.Marker = Previous.Marker then
             exit;
+        if Previous.GetView(false) <> Fresh.GetView(false) then
+            Error('A by-value previous row must have a fresh view.');
         Ref.GetTable(Previous);
         Relay.ReadThroughEvent(Ref, ObservedId, Observed, ObservedView);
         if (ObservedId <> Previous.Id) or (Observed <> Previous.Marker) then
@@ -40,7 +45,7 @@ table 55190 "Neutral Transfer Row"
 
 codeunit 55191 "Neutral Reference Relay"
 {
-    procedure ReadThroughEvent(var Ref: RecordRef; var ObservedId: Integer; var Observed: Integer; var ObservedView: Text)
+    procedure ReadThroughEvent(Ref: RecordRef; var ObservedId: Integer; var Observed: Integer; var ObservedView: Text)
     begin
         OnReadReference(Ref, ObservedId, Observed, ObservedView);
     end;
@@ -136,6 +141,42 @@ codeunit 55193 "Neutral Runtime Probe Tests"
         Row.SetRange(Marker, 12);
         Row.FindLast();
         Row.Id := 2;
+        Row.Init();
+        Row.Validate(Marker, 21);
+    end;
+
+    [Test]
+    procedure RecordRefOfPreviousRowUnderTwoKeyRangesWithoutRead()
+    var
+        Row: Record "Neutral Transfer Row";
+    begin
+        Initialize();
+        Row.SetRange("Group Code", 'A');
+        Row.SetRange("Batch Code", 'B');
+        if not Row.IsEmpty() then
+            Error('Expected an empty search.');
+        Row.Id := 2;
+        Row."Group Code" := 'A';
+        Row."Batch Code" := 'B';
+        Row.Init();
+        Row.Validate(Marker, 21);
+    end;
+
+    [Test]
+    procedure RecordRefOfPreviousRowUnderTwoKeyRangesAfterFindLastAndInit()
+    var
+        Row: Record "Neutral Transfer Row";
+    begin
+        Initialize();
+        Row.Id := 2;
+        Row."Group Code" := 'A';
+        Row."Batch Code" := 'B';
+        Row.Marker := 12;
+        Row.Insert();
+        Row.SetRange("Group Code", 'A');
+        Row.SetRange("Batch Code", 'B');
+        Row.FindLast();
+        Row.Id += 1;
         Row.Init();
         Row.Validate(Marker, 21);
     end;
