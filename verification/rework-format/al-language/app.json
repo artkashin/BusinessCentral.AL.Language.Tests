@@ -1,6 +1,6 @@
 {
-  "id": "ef409d28-2f62-4f48-982e-09058b041d50",
-  "name": "Neutral Filtered Batch Copy",
+  "id": "4bd52eb4-d7b8-4b1f-adbd-db55ec58a970",
+  "name": "Filtered batch write boundaries standalone",
   "publisher": "Neutral Fixtures",
   "version": "1.0.0.0",
   "platform": "27.0.0.0",
@@ -9,17 +9,6 @@
     {
       "from": 59480,
       "to": 59484
-    },
-    {
-      "from": 60021,
-      "to": 60021
-    },
-    {
-      "from": 69570,
-      "to": 69694
     }
-  ],
-  "preprocessorSymbols": [
-    "SYSTEM_ONLY"
   ]
 }
