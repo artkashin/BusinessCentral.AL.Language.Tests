@@ -1,6 +1,6 @@
 {
-  "id": "af827998-3df3-4f5c-b8d2-96a1cfa117dc",
-  "name": "Neutral Filtered Batch Copy with Base Application",
+  "id": "f22a9c16-755a-45e8-a541-3fae6500a4d1",
+  "name": "Filtered batch side writes base",
   "publisher": "Neutral Fixtures",
   "version": "1.0.0.0",
   "platform": "27.0.0.0",
