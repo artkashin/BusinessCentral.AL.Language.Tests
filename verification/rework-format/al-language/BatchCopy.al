@@ -1,14 +1,8 @@
-// BC Documentation: https://learn.microsoft.com/dynamics365/business-central/dev-itpro/developer/methods-auto/record/record-findset-boolean-method
+// BC Documentation: https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/methods-auto/record/record-findset-boolean-method
 // Scope: in-scope
 // BC versions: 27, 28, 29
-// Facts: On BC 27.5, 28.5 and 29.0 the five measured copies save after related writes to the same table in the open transaction.
-// A commit with no later write, or writes only to other rows of the same table, leaves Modify raising DB:RecordChanged.
-// FilteredFindSetAfterWritesToOtherRowsRaises and FilteredFindSetAfterCommitWithoutLaterWriteRaises
-// commit both groups before the scan. Native run 48778769254 on BC 27.5, 28.5 and 29.0 returned
-// "Sorry, we just updated this page. Reopen it, and try again." in both cells.
-// The five Base-prefixed cases also require Base Application at runtime and repeat the same histories.
-// Test isolation removes the committed fixture rows.
-// Not measured: Other callback bodies, a used Modify result, RecordRef writes, and other transaction histories.
+// Local follow-up to the filtered batch copy probe. All new expectations need native verification.
+// The tests isolate writes to a different table, with a committed-source control and a post-read control.
 // local object: The four-field clustered key lets the scan select a source group while the copied row keeps its slot.
 table 59480 "REC Batch Copy Row"
 {
@@ -34,7 +28,23 @@ table 59484 "REC Batch Copy Other"
 {
     DataClassification = SystemMetadata;
 
-    fields { field(1; Id; Integer) { } }
+    fields
+    {
+        field(1; Id; Integer) { }
+        field(2; Qty; Integer) { }
+    }
+    keys { key(PK; Id) { Clustered = true; } }
+}
+
+// local object: This second unrelated table separates two concurrent write histories.
+table 59483 "REC Batch Copy Aux"
+{
+    DataClassification = SystemMetadata;
+    fields
+    {
+        field(1; Id; Integer) { }
+        field(2; Qty; Integer) { }
+    }
     keys { key(PK; Id) { Clustered = true; } }
 }
 
@@ -92,277 +102,302 @@ codeunit 59482 "REC Filtered Batch Copy Tests"
     TestPermissions = Disabled;
 
     [Test]
-    procedure FilteredFindSetCopiesRowsWrittenInThisTransaction()
-    // CLAIM: All five assigned copies save and invoke both hooks for each target.
+    procedure BulkTypedFirstTarget()
+    var
+        Observer: Codeunit "REC Batch Copy Hook Observer";
     begin
         Initialize();
-        CheckCopiesRowsWrittenInThisTransaction();
+        RequireBaseApplication();
+        SidePairs(10);
+        ClearSide(10, true);
+        WriteSourceRows(true);
+        SideBulk(false);
+        WriteTargetRows(true);
+        SidePairs(40);
+        Observer.Reset();
+        CopyRows();
+        AssertCopied();
+        Observer.AssertCounts(5, 5);
     end;
 
     [Test]
-    procedure FilteredFindSetCopiesAnotherTargetBatchAfterFirstSave()
-    // CLAIM: All five assigned copies save and invoke both hooks for each target.
+    procedure BulkTypedSecondTarget()
+    var
+        Observer: Codeunit "REC Batch Copy Hook Observer";
     begin
         Initialize();
-        CheckCopiesAnotherTargetBatchAfterFirstSave();
+        RequireBaseApplication();
+        SidePairs(10);
+        ClearSide(10, true);
+        WriteSourceRows(true);
+        SideBulk(false);
+        WriteTargetRows(true);
+        SidePairs(40);
+        CopyRows();
+        SidePairs(50);
+        ClearSide(50, true);
+        WriteBatch(3, 7, 'SECOND', 300);
+        SidePairs(60);
+        Observer.Reset();
+        CopyBetween(1, 4, 'SOURCE', 3, 7, 'SECOND');
+        AssertCopied();
+        AssertBatch(3, 7, 'SECOND');
+        Observer.AssertCounts(5, 5);
     end;
 
     [Test]
-    procedure FilteredFindSetCopiesWithinSameHeaderKindAfterThirdBatch()
-    // CLAIM: All five assigned copies save and invoke both hooks for each target.
+    procedure BulkTypedPlainFirstTarget()
+    var
+        Observer: Codeunit "REC Batch Copy Hook Observer";
     begin
         Initialize();
-        CheckCopiesWithinSameHeaderKindAfterThirdBatch();
+        RequireBaseApplication();
+        SidePairs(10);
+        ClearSide(10, true);
+        WriteSourceRows(true);
+        SideBulk(true);
+        WriteTargetRows(true);
+        SidePairs(40);
+        Observer.Reset();
+        CopyRows();
+        AssertCopied();
+        Observer.AssertCounts(5, 5);
     end;
 
     [Test]
-    procedure FilteredFindSetCopiesTwoHeaderPairsInOneTransaction()
-    // CLAIM: All five assigned copies save and invoke both hooks for each target.
+    procedure BulkRefFirstTarget()
+    var
+        Observer: Codeunit "REC Batch Copy Hook Observer";
     begin
         Initialize();
-        CheckCopiesTwoHeaderPairsInOneTransaction();
+        RequireBaseApplication();
+        SidePairs(10);
+        SideReference(10, true);
+        ClearSide(10, false);
+        WriteSourceRows(true);
+        SideBulk(true);
+        WriteTargetRows(true);
+        SidePairs(40);
+        Observer.Reset();
+        CopyRows();
+        AssertCopied();
+        Observer.AssertCounts(5, 5);
     end;
 
     [Test]
-    procedure FilteredFindSetCopiesAfterTwoCompletedHeaderPairs()
-    // CLAIM: All five assigned copies save and invoke both hooks for each target.
+    procedure BulkRefSecondTarget()
+    var
+        Observer: Codeunit "REC Batch Copy Hook Observer";
     begin
         Initialize();
-        CheckCopiesAfterTwoCompletedHeaderPairs();
+        RequireBaseApplication();
+        SidePairs(10);
+        SideReference(10, true);
+        ClearSide(10, false);
+        WriteSourceRows(true);
+        SideBulk(true);
+        WriteTargetRows(true);
+        SidePairs(40);
+        CopyRows();
+        SidePairs(50);
+        ClearSide(50, true);
+        WriteBatch(3, 7, 'SECOND', 300);
+        SidePairs(60);
+        Observer.Reset();
+        CopyBetween(1, 4, 'SOURCE', 3, 7, 'SECOND');
+        AssertCopied();
+        AssertBatch(3, 7, 'SECOND');
+        Observer.AssertCounts(5, 5);
     end;
 
     [Test]
-    procedure FilteredFindSetAfterWritesToOtherRowsRaises()
+    procedure BulkRefDeleteFirstTarget()
+    var
+        Observer: Codeunit "REC Batch Copy Hook Observer";
+    begin
+        Initialize();
+        RequireBaseApplication();
+        SidePairs(10);
+        SideReference(10, true);
+        ClearSide(10, true);
+        WriteSourceRows(true);
+        SideBulk(true);
+        WriteTargetRows(true);
+        SidePairs(40);
+        Observer.Reset();
+        CopyRows();
+        AssertCopied();
+        Observer.AssertCounts(5, 5);
+    end;
+
+    [Test]
+    procedure BulkBothRefModesFirstTarget()
+    var
+        Observer: Codeunit "REC Batch Copy Hook Observer";
+    begin
+        Initialize();
+        RequireBaseApplication();
+        SidePairs(10);
+        SideReference(10, true);
+        SideReference(11, false);
+        ClearSide(10, true);
+        WriteSourceRows(true);
+        SideBulk(true);
+        WriteTargetRows(true);
+        SidePairs(40);
+        Observer.Reset();
+        CopyRows();
+        AssertCopied();
+        Observer.AssertCounts(5, 5);
+    end;
+
+    [Test]
+    procedure SideBoundaryThirdBatch()
+    var
+        Observer: Codeunit "REC Batch Copy Hook Observer";
+    begin
+        Initialize();
+        RequireBaseApplication();
+        // [GIVEN] Another batch was created before two batches whose first two key fields match.
+        SidePair(1, false);
+        WriteBatch(4, 0, 'OTHER', 400);
+        SidePairs(10);
+        SideReference(10, true);
+        WriteBatch(1, 4, 'SOURCE', 100);
+        SidePairs(20);
+        SideReference(20, true);
+        WriteBatch(1, 4, 'DEST', 200);
+        SidePair(30, true);
+        Observer.Reset();
+
+        // [WHEN] The scan copies each row to the existing batch under the other header.
+        CopyBetween(1, 4, 'SOURCE', 1, 4, 'DEST');
+
+        // [THEN] The destination holds the source quantities and both hooks ran for every row.
+        AssertBatch(1, 4, 'DEST');
+        Observer.AssertCounts(5, 5);
+    end;
+
+    [Test]
+    procedure SideBoundaryTwoPairs()
+    var
+        Observer: Codeunit "REC Batch Copy Hook Observer";
+    begin
+        Initialize();
+        RequireBaseApplication();
+        // [GIVEN] A first source and target were created and copied in this transaction.
+        SidePair(1, false);
+        WriteBatch(4, 0, 'OTHER', 400);
+        SidePairs(10);
+        SideReference(10, true);
+        WriteBatch(1, 4, 'SOURCE', 100);
+        SidePairs(20);
+        SideReference(20, true);
+        WriteBatch(1, 4, 'DEST', 200);
+        SidePair(30, true);
+        CopyBetween(1, 4, 'SOURCE', 1, 4, 'DEST');
+
+        // [WHEN] A separate set of three header groups is created and its source is copied.
+        SidePairs(40);
+        WriteBatch(5, 0, 'UNRELATED', 500);
+        SidePairs(50);
+        SideReference(50, true);
+        ClearSide(50, true);
+        WriteBatch(2, 8, 'ANOTHER', 300);
+        SidePairs(60);
+        SideReference(60, true);
+        WriteBatch(2, 8, 'FINAL', 600);
+        AddSide(70, false);
+        SidePair(71, true);
+        Observer.Reset();
+        CopyBetween(2, 8, 'ANOTHER', 2, 8, 'FINAL');
+
+        // [THEN] Each new target has the source quantity and each duplicate fired both hooks.
+        AssertBatch(1, 4, 'DEST');
+        AssertPair(2, 8, 'ANOTHER', 2, 8, 'FINAL', 300);
+        Observer.AssertCounts(5, 5);
+    end;
+
+    [Test]
+    procedure SideBoundaryThreePairs()
+    var
+        Observer: Codeunit "REC Batch Copy Hook Observer";
+    begin
+        Initialize();
+        RequireBaseApplication();
+        // [GIVEN] Two distinct header pairs were copied in the open transaction.
+        SidePair(1, false);
+        WriteBatch(4, 0, 'OTHER', 400);
+        SidePairs(10);
+        SideReference(10, true);
+        WriteBatch(1, 4, 'SOURCE', 100);
+        SidePairs(20);
+        SideReference(20, true);
+        WriteBatch(1, 4, 'DEST', 200);
+        SidePair(30, true);
+        CopyBetween(1, 4, 'SOURCE', 1, 4, 'DEST');
+        SidePairs(40);
+        WriteBatch(5, 0, 'UNRELATED', 500);
+        SidePairs(50);
+        SideReference(50, true);
+        ClearSide(50, true);
+        WriteBatch(2, 8, 'ANOTHER', 300);
+        SidePairs(60);
+        SideReference(60, true);
+        WriteBatch(2, 8, 'FINAL', 600);
+        AddSide(70, false);
+        SidePair(71, true);
+        CopyBetween(2, 8, 'ANOTHER', 2, 8, 'FINAL');
+
+        // [WHEN] A third pair is seeded directly and then copied in the same transaction.
+        SidePairs(80);
+        ClearSide(80, true);
+        WriteBatch(3, 10, 'THIRD', 700);
+        SidePairs(90);
+        SideReference(90, true);
+        WriteBatch(3, 10, 'THIRD DEST', 800);
+        AddSide(100, false);
+        SidePair(101, true);
+        Observer.Reset();
+        CopyBetween(3, 10, 'THIRD', 3, 10, 'THIRD DEST');
+
+        // [THEN] Each pair kept its source, and the third duplicate copy saved all five targets.
+        AssertBatch(1, 4, 'DEST');
+        AssertPair(2, 8, 'ANOTHER', 2, 8, 'FINAL', 300);
+        AssertPair(3, 10, 'THIRD', 3, 10, 'THIRD DEST', 700);
+        Observer.AssertCounts(5, 5);
+    end;
+
+    [Test]
+    procedure TwoOtherTablesMidScan()
+    var
+        Source: Record "REC Batch Copy Row";
+    begin
+        Initialize();
+        RequireBaseApplication();
+        WriteSourceRows(true);
+        WriteTargetRows(true);
+        SelectFirstSource(Source);
+        SidePairs(200);
+        SaveSlot(Source, '1', 101);
+    end;
+
+    [Test]
+    procedure TwoOtherTablesAfterCommit()
     var
         Target: Record "REC Batch Copy Row";
     begin
         Initialize();
-        // [GIVEN] Only rows outside the committed source and target prefixes were written.
+        RequireBaseApplication();
         SeedSources();
         SeedTargets();
         Commit();
-        SeedWrites();
-
-        // [WHEN] The filtered scan tries to update a duplicate.
+        SidePairs(210);
         asserterror CopyRows();
-
-        // [THEN] The stale-buffer error leaves the target unchanged.
-        AssertRecordChanged();
+        if GetLastErrorCode() <> 'DB:RecordChanged' then
+            Error('Expected DB:RecordChanged, observed %1.', GetLastErrorCode());
         Target.Get(2, 7, 'TARGET', '1');
         Target.TestField(Qty, 201);
-    end;
-
-    [Test]
-    procedure FilteredFindSetAfterCommitWithoutLaterWriteRaises()
-    var
-        Target: Record "REC Batch Copy Row";
-    begin
-        Initialize();
-        // [GIVEN] The pairs are committed with no subsequent write to their table.
-        SeedSources();
-        SeedTargets();
-        Commit();
-
-        // [WHEN] A duplicate target is modified using the assigned source version.
-        asserterror CopyRows();
-
-        // [THEN] BC preserves the target and reports a stale buffer.
-        AssertRecordChanged();
-        Target.Get(2, 7, 'TARGET', '1');
-        Target.TestField(Qty, 201);
-    end;
-
-    [Test]
-    procedure FilteredFindSetOtherSeededSlotsSaves()
-    // CLAIM: Only slots six to ten were written under the target prefix after committing the original targets. The duplicate save stores the source quantity.
-    var
-        Source: Record "REC Batch Copy Row";
-    begin
-        Initialize();
-        SeedTargets();
-        Commit();
-        WriteSourceRows(true);
-        WriteTargets(6, true);
-        SelectFirstSource(Source);
-        SaveSlot(Source, '1', 101);
-    end;
-
-    [Test]
-    procedure FilteredFindSetRestartAfterTwoSavesSaves()
-    // CLAIM: A new scan starts at the first source after saving the first two targets. The duplicate save stores the source quantity.
-    var
-        Source: Record "REC Batch Copy Row";
-    begin
-        Initialize();
-        WriteSourceRows(true);
-        WriteTargetRows(true);
-        SelectFirstSource(Source);
-        SaveSlot(Source, '1', 101);
-        if Source.Next() <> 1 then
-            Error('Expected the second source.');
-        Source.TestField(Slot, '2');
-        SaveSlot(Source, '2', 102);
-        Source.FindSet();
-        Source.TestField(Slot, '1');
-        SaveSlot(Source, '1', 101);
-    end;
-
-    [Test]
-    procedure FilteredFindSetRepeatedFirstTargetSaves()
-    // CLAIM: The first target is copied twice without advancing the scan. The duplicate save stores the source quantity.
-    var
-        Source: Record "REC Batch Copy Row";
-    begin
-        Initialize();
-        WriteSourceRows(true);
-        WriteTargetRows(true);
-        SelectFirstSource(Source);
-        SaveSlot(Source, '1', 101);
-        SaveSlot(Source, '1', 101);
-    end;
-
-    [Test]
-    procedure FilteredFindSetOtherTableInsertSaves()
-    // CLAIM: Another table receives an insert before the scan. The duplicate save stores the source quantity.
-    var
-        Source: Record "REC Batch Copy Row";
-        Other: Record "REC Batch Copy Other";
-    begin
-        Initialize();
-        WriteSourceRows(true);
-        WriteTargetRows(true);
-        Other.Id := 1;
-        Other.Insert(false);
-        SelectFirstSource(Source);
-        SaveSlot(Source, '1', 101);
-    end;
-
-    [Test]
-    procedure FilteredFindSetPartialSourceSaves()
-    // CLAIM: The source explicitly loads only the quantity besides the key. The duplicate save stores the source quantity.
-    var
-        Source: Record "REC Batch Copy Row";
-    begin
-        Initialize();
-        WriteSourceRows(true);
-        WriteTargetRows(true);
-        Source.SetLoadFields(Source.Qty);
-        SelectFirstSource(Source);
-        SaveSlot(Source, '1', 101);
-    end;
-
-    [Test]
-    procedure FilteredFindSetReadCommittedSaves()
-    // CLAIM: The source reads at ReadCommitted isolation. The duplicate save stores the source quantity.
-    var
-        Source: Record "REC Batch Copy Row";
-    begin
-        Initialize();
-        WriteSourceRows(true);
-        WriteTargetRows(true);
-        Source.ReadIsolation := IsolationLevel::ReadCommitted;
-        SelectFirstSource(Source);
-        SaveSlot(Source, '1', 101);
-    end;
-
-    [Test]
-    procedure FilteredFindSetFourSourcesSaves()
-    // CLAIM: The source group has four rows. The duplicate save stores the source quantity.
-    var
-        Source: Record "REC Batch Copy Row";
-    begin
-        Initialize();
-        WriteSources(4, true);
-        WriteTargetRows(true);
-        SelectFirstSource(Source);
-        SaveSlot(Source, '1', 101);
-    end;
-
-    [Test]
-    procedure FilteredFindSetSixSourcesSaves()
-    // CLAIM: The source group has six rows. The duplicate save stores the source quantity.
-    var
-        Source: Record "REC Batch Copy Row";
-    begin
-        Initialize();
-        WriteSources(6, true);
-        WriteTargetRows(true);
-        SelectFirstSource(Source);
-        SaveSlot(Source, '1', 101);
-    end;
-
-    [Test]
-    procedure FilteredFindSetChangedSlotSaves()
-    // CLAIM: The first source is copied to the second target slot. The duplicate save stores the source quantity.
-    var
-        Source: Record "REC Batch Copy Row";
-    begin
-        Initialize();
-        WriteSourceRows(true);
-        WriteTargetRows(true);
-        SelectFirstSource(Source);
-        SaveSlot(Source, '2', 101);
-    end;
-
-    [Test]
-    procedure FilteredFindSetFourthFilterSaves()
-    // CLAIM: A fourth filter selects the same five slots. The duplicate save stores the source quantity.
-    var
-        Source: Record "REC Batch Copy Row";
-    begin
-        Initialize();
-        WriteSourceRows(true);
-        WriteTargetRows(true);
-        Source.SetRange(Slot, '1', '5');
-        SelectFirstSource(Source);
-        SaveSlot(Source, '1', 101);
-    end;
-
-    // Standalone builds with only System symbols define SYSTEM_ONLY. The corpus runs all five Base cases.
-#if not SYSTEM_ONLY
-    [Test]
-    procedure BaseFilteredFindSetCopiesRowsWrittenInThisTransaction()
-    // CLAIM: With Base Application loaded, all five assigned copies save and invoke both hooks.
-    begin
-        Initialize();
-        RequireBaseApplication();
-        CheckCopiesRowsWrittenInThisTransaction();
-    end;
-
-    [Test]
-    procedure BaseFilteredFindSetCopiesAnotherTargetBatchAfterFirstSave()
-    // CLAIM: With Base Application loaded, all five assigned copies save and invoke both hooks.
-    begin
-        Initialize();
-        RequireBaseApplication();
-        CheckCopiesAnotherTargetBatchAfterFirstSave();
-    end;
-
-    [Test]
-    procedure BaseFilteredFindSetCopiesWithinSameHeaderKindAfterThirdBatch()
-    // CLAIM: With Base Application loaded, all five assigned copies save and invoke both hooks.
-    begin
-        Initialize();
-        RequireBaseApplication();
-        CheckCopiesWithinSameHeaderKindAfterThirdBatch();
-    end;
-
-    [Test]
-    procedure BaseFilteredFindSetCopiesTwoHeaderPairsInOneTransaction()
-    // CLAIM: With Base Application loaded, all five assigned copies save and invoke both hooks.
-    begin
-        Initialize();
-        RequireBaseApplication();
-        CheckCopiesTwoHeaderPairsInOneTransaction();
-    end;
-
-    [Test]
-    procedure BaseFilteredFindSetCopiesAfterTwoCompletedHeaderPairs()
-    // CLAIM: With Base Application loaded, all five assigned copies save and invoke both hooks.
-    begin
-        Initialize();
-        RequireBaseApplication();
-        CheckCopiesAfterTwoCompletedHeaderPairs();
     end;
 
     local procedure RequireBaseApplication()
@@ -374,110 +409,84 @@ codeunit 59482 "REC Filtered Batch Copy Tests"
             Error('This fixture requires Base Application.');
     end;
 
-#endif
-    local procedure CheckCopiesRowsWrittenInThisTransaction()
+
+
+    local procedure AddSide(Id: Integer; Triggered: Boolean)
     var
-        Observer: Codeunit "REC Batch Copy Hook Observer";
+        Other: Record "REC Batch Copy Other";
     begin
-        // [GIVEN] Five source rows and five target rows were created and modified in this transaction.
-        WriteSourceRows(true);
-        WriteTargetRows(true);
-        Observer.Reset();
-
-        // [WHEN] A filtered FindSet assigns each row to an existing target with the same final key field.
-        CopyRows();
-
-        // [THEN] Every target gets its source quantity and each duplicate fires both callbacks.
-        AssertCopied();
-        Observer.AssertCounts(5, 5);
+        Other.Id := Id;
+        Other.Insert(Triggered);
     end;
 
-    local procedure CheckCopiesAnotherTargetBatchAfterFirstSave()
+    local procedure SidePair(Id: Integer; Triggered: Boolean)
     var
-        Observer: Codeunit "REC Batch Copy Hook Observer";
+        Other: Record "REC Batch Copy Other";
     begin
-        // [GIVEN] Five source rows and a first batch already copied in the open transaction.
-        WriteSourceRows(true);
-        WriteTargetRows(true);
-        CopyRows();
-        WriteBatch(3, 7, 'SECOND', 300);
-        Observer.Reset();
-
-        // [WHEN] A fresh forward scan copies the same source group to a second existing batch.
-        CopyBetween(1, 4, 'SOURCE', 3, 7, 'SECOND');
-
-        // [THEN] Both groups have the source quantities and the second copy invoked both hooks.
-        AssertCopied();
-        AssertBatch(3, 7, 'SECOND');
-        Observer.AssertCounts(5, 5);
+        AddSide(Id, Triggered);
+        Other.Get(Id);
+        Other.Qty := 3;
+        Other.Modify(Triggered);
     end;
 
-    local procedure CheckCopiesWithinSameHeaderKindAfterThirdBatch()
+    local procedure SidePairs(Id: Integer)
     var
-        Observer: Codeunit "REC Batch Copy Hook Observer";
+        Aux: Record "REC Batch Copy Aux";
     begin
-        // [GIVEN] Another batch was created before two batches whose first two key fields match.
-        WriteBatch(4, 0, 'OTHER', 400);
-        WriteBatch(1, 4, 'SOURCE', 100);
-        WriteBatch(1, 4, 'DEST', 200);
-        Observer.Reset();
-
-        // [WHEN] The scan copies each row to the existing batch under the other header.
-        CopyBetween(1, 4, 'SOURCE', 1, 4, 'DEST');
-
-        // [THEN] The destination holds the source quantities and both hooks ran for every row.
-        AssertBatch(1, 4, 'DEST');
-        Observer.AssertCounts(5, 5);
+        SidePair(Id, false);
+        SidePair(Id + 1, true);
+        Aux.Id := Id;
+        Aux.Insert(false);
+        Aux.Qty := 7;
+        Aux.Modify(true);
     end;
 
-    local procedure CheckCopiesTwoHeaderPairsInOneTransaction()
+    local procedure SideReference(Id: Integer; Triggered: Boolean)
     var
-        Observer: Codeunit "REC Batch Copy Hook Observer";
+        Other: Record "REC Batch Copy Other";
+        Ref: RecordRef;
     begin
-        // [GIVEN] A first source and target were created and copied in this transaction.
-        WriteBatch(4, 0, 'OTHER', 400);
-        WriteBatch(1, 4, 'SOURCE', 100);
-        WriteBatch(1, 4, 'DEST', 200);
-        CopyBetween(1, 4, 'SOURCE', 1, 4, 'DEST');
-
-        // [WHEN] A separate set of three header groups is created and its source is copied.
-        WriteBatch(5, 0, 'UNRELATED', 500);
-        WriteBatch(2, 8, 'ANOTHER', 300);
-        WriteBatch(2, 8, 'FINAL', 600);
-        Observer.Reset();
-        CopyBetween(2, 8, 'ANOTHER', 2, 8, 'FINAL');
-
-        // [THEN] Each new target has the source quantity and each duplicate fired both hooks.
-        AssertBatch(1, 4, 'DEST');
-        AssertPair(2, 8, 'ANOTHER', 2, 8, 'FINAL', 300);
-        Observer.AssertCounts(5, 5);
+        Other.Get(Id);
+        Other.Qty += 1;
+        Ref.GetTable(Other);
+        Ref.Modify(Triggered);
+        Ref.Close();
+        Other.Get(Id);
+        Other.TestField(Qty, 4);
     end;
 
-    local procedure CheckCopiesAfterTwoCompletedHeaderPairs()
+    local procedure ClearSide(Id: Integer; DeleteOne: Boolean)
     var
-        Observer: Codeunit "REC Batch Copy Hook Observer";
+        Other: Record "REC Batch Copy Other";
     begin
-        // [GIVEN] Two distinct header pairs were copied in the open transaction.
-        WriteBatch(4, 0, 'OTHER', 400);
-        WriteBatch(1, 4, 'SOURCE', 100);
-        WriteBatch(1, 4, 'DEST', 200);
-        CopyBetween(1, 4, 'SOURCE', 1, 4, 'DEST');
-        WriteBatch(5, 0, 'UNRELATED', 500);
-        WriteBatch(2, 8, 'ANOTHER', 300);
-        WriteBatch(2, 8, 'FINAL', 600);
-        CopyBetween(2, 8, 'ANOTHER', 2, 8, 'FINAL');
+        if DeleteOne then begin
+            Other.Get(Id + 1);
+            Other.Delete(false);
+            Other.SetRange(Id, Id);
+        end else
+            Other.SetRange(Id, Id + 9);
+        Other.DeleteAll(false);
+    end;
 
-        // [WHEN] A third pair is seeded directly and then copied in the same transaction.
-        WriteBatch(3, 10, 'THIRD', 700);
-        WriteBatch(3, 10, 'THIRD DEST', 800);
-        Observer.Reset();
-        CopyBetween(3, 10, 'THIRD', 3, 10, 'THIRD DEST');
-
-        // [THEN] Each pair kept its source, and the third duplicate copy saved all five targets.
-        AssertBatch(1, 4, 'DEST');
-        AssertPair(2, 8, 'ANOTHER', 2, 8, 'FINAL', 300);
-        AssertPair(3, 10, 'THIRD', 3, 10, 'THIRD DEST', 700);
-        Observer.AssertCounts(5, 5);
+    local procedure SideBulk(IncludePlainInsert: Boolean)
+    var
+        Other: Record "REC Batch Copy Other";
+    begin
+        SidePair(30, true);
+        AddSide(31, true);
+        if IncludePlainInsert then
+            AddSide(32, false);
+        Other.Get(31);
+        Other.Qty := 1;
+        Other.Modify(false);
+        Other.SetRange(Id, 30, 32);
+        Other.ModifyAll(Qty, 9, true);
+        Other.FindFirst();
+        Other.TestField(Qty, 9);
+        Other.Delete(true);
+        Other.DeleteAll(true);
+        if not Other.IsEmpty() then
+            Error('Rows survived the side delete.');
     end;
 
     local procedure SelectFirstSource(var Source: Record "REC Batch Copy Row")
@@ -515,9 +524,11 @@ codeunit 59482 "REC Filtered Batch Copy Tests"
 
     local procedure Initialize()
     var
+        Aux: Record "REC Batch Copy Aux";
         Other: Record "REC Batch Copy Other";
         Row: Record "REC Batch Copy Row";
     begin
+        Aux.DeleteAll();
         Row.DeleteAll();
         Other.DeleteAll();
         Commit();
@@ -555,6 +566,7 @@ codeunit 59482 "REC Filtered Batch Copy Tests"
             Row.Qty := 50 + SlotNo;
             Row.Modify(RunTrigger);
         end;
+        AddSide(25, true);
         for SlotNo := 1 to LastSlot do begin
             Row.Get(1, 4, 'SOURCE', Format(SlotNo));
             Row.Qty := 100 + SlotNo;
