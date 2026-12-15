@@ -1,77 +1,28 @@
 {
-  "id": "0df0fadc-d339-4b0f-a1d5-51dc51f10900",
-  "name": "AL Language XApp C",
-  "publisher": "Bravo Probe Publisher",
+  "name": "Neutral Layout 10",
+  "id": "30fedabc-7156-4f34-9b99-31e534768bc2",
   "version": "1.0.0.0",
-  "brief": "Cross-app fixture C: extends a page of cross-app fixture B without depending on the app that declares a type the page uses.",
-  "description": "A page extension of cross-app fixture B's page and subscribers of the cross-app order probe. Depends on cross-app fixtures B, A and D (in this order on purpose: the declared order is not the app id order of A and B; writer UI), and on purpose not on the AL Internals Test Fixture. The app id, name and publisher are fixed on purpose: they decide the candidate orders of the cross-app subscriber order probe (CONTRIBUTING.md, \"Multi-app fixtures\"). Do not change them.",
-  "privacyStatement": "",
-  "EULA": "",
-  "help": "",
-  "url": "",
-  "logo": "logo.png",
+  "publisher": "Neutral Fixtures",
   "platform": "27.0.0.0",
+  "runtime": "16.0",
   "dependencies": [
     {
-      "id": "c87ced6d-11a6-4ad2-87c7-ac10083d0a2f",
-      "name": "AL Language XApp B",
-      "publisher": "Zulu Probe Publisher",
-      "version": "1.0.0.0"
+      "name": "Neutral Layout 1",
+      "id": "21fedabc-7156-4f34-9b99-31e534768bc2",
+      "version": "1.0.0.0",
+      "publisher": "Neutral Fixtures"
     },
     {
-      "id": "cd6a4292-f27b-4af9-89bc-15a5956f5c71",
-      "name": "AL Language XApp A",
-      "publisher": "AL Language",
-      "version": "1.0.0.0"
-    },
-    {
-      "id": "e92be076-de11-44ed-895e-17031341df29",
-      "name": "AL Language XApp D",
-      "publisher": "Mike Probe Publisher",
-      "version": "1.0.0.0"
-    },
-    {
-      "id": "63ca2fa4-4f03-4f2b-a480-172fef340d3f",
-      "name": "System Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
-    },
-    {
-      "id": "437dbf0e-84ff-417a-965d-ed2bb9650972",
-      "name": "Base Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
+      "name": "Neutral Layout 6",
+      "id": "26fedabc-7156-4f34-9b99-31e534768bc2",
+      "version": "1.0.0.0",
+      "publisher": "Neutral Fixtures"
     }
   ],
-  "screenshots": [],
   "idRanges": [
-    { "from": 79950, "to": 79979 },
-    { "from": 54140, "to": 54159 },
     {
-      "from": 61120,
-      "to": 61129
-    },
-    {
-      "from": 61150,
-      "to": 61159
-    },
-    {
-      "from": 61360,
-      "to": 61364
-    },
-    {
-      "from": 95830,
-      "to": 95839
-    },
-    { "from": 96300, "to": 96304 },
-    { "from": 98520, "to": 98524 },
-    { "from": 98530, "to": 98539 },
-    { "from": 78260, "to": 78264 },
-    { "from": 81790, "to": 81794 },
-    { "from": 81809, "to": 81809 },
-    { "from": 56307, "to": 56307 }
-  ],
-  "features": [],
-  "runtime": "18.0",
-  "target": "Cloud"
+      "from": 69500,
+      "to": 69599
+    }
+  ]
 }
