@@ -1,44 +1,29 @@
 {
-  "id": "0b3f52e8-9d3a-4f61-b8e2-5a07c3d91f45",
-  "name": "AL Language XApp M",
-  "publisher": "Echo Probe Publisher",
+  "id": "0e74e47b-595b-5c12-80f6-0a8c868d9d1c",
+  "name": "Neutral Report Followup Consumer",
+  "publisher": "Neutral Fixtures",
   "version": "1.0.0.0",
   "platform": "27.0.0.0",
+  "runtime": "16.0",
+  "target": "Cloud",
   "dependencies": [
     {
-      "id": "cd6a4292-f27b-4af9-89bc-15a5956f5c71",
-      "name": "AL Language XApp A",
-      "publisher": "AL Language",
+      "id": "dafdcbb0-bb89-5f09-9ff8-f786604f5427",
+      "name": "Neutral Report Sibling Base",
+      "publisher": "Neutral Fixtures",
+      "version": "1.0.0.2"
+    },
+    {
+      "id": "dd403d49-b7a9-5b89-abc0-72054bd64ffd",
+      "name": "Neutral Report Followup Owner",
+      "publisher": "Neutral Fixtures",
       "version": "1.0.0.0"
-    },
-    {
-      "id": "63ca2fa4-4f03-4f2b-a480-172fef340d3f",
-      "name": "System Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
-    },
-    {
-      "id": "437dbf0e-84ff-417a-965d-ed2bb9650972",
-      "name": "Base Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
     }
   ],
   "idRanges": [
     {
-      "from": 61195,
-      "to": 61197
-    },
-    {
-      "from": 81807,
-      "to": 81807
-    },
-    {
-      "from": 56310,
-      "to": 56310
+      "from": 69652,
+      "to": 69652
     }
-  ],
-  "features": [],
-  "runtime": "16.0",
-  "target": "Cloud"
+  ]
 }

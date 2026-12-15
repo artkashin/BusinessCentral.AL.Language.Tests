@@ -1,22 +1,29 @@
 {
-  "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "name": "AL Language Coverage Tests",
-  "publisher": "AL Language",
-  "version": "1.0.0.0",
+  "id": "19e1b673-ccea-5595-a3f4-0c2d917844cf",
+  "name": "Neutral Report Sibling Tests",
+  "publisher": "Neutral Fixtures",
+  "version": "1.0.0.12",
   "platform": "27.0.0.0",
-  "application": "27.0.0.0",
+  "runtime": "16.0",
+  "target": "Cloud",
   "dependencies": [
     {
-      "id": "cd6a4292-f27b-4af9-89bc-15a5956f5c71",
-      "name": "AL Language XApp A",
-      "publisher": "AL Language",
-      "version": "1.0.0.0"
+      "id": "dafdcbb0-bb89-5f09-9ff8-f786604f5427",
+      "name": "Neutral Report Sibling Base",
+      "publisher": "Neutral Fixtures",
+      "version": "1.0.0.2"
     },
     {
-      "id": "c87ced6d-11a6-4ad2-87c7-ac10083d0a2f",
-      "name": "AL Language XApp B",
-      "publisher": "Zulu Probe Publisher",
-      "version": "1.0.0.0"
+      "id": "af60f819-a832-5f2f-a535-cab4351c912f",
+      "name": "Neutral Report Sibling Owner",
+      "publisher": "Neutral Fixtures",
+      "version": "1.0.0.4"
+    },
+    {
+      "id": "3ba3b2fe-c6d7-5656-ac7d-7e9b214deed6",
+      "name": "Neutral Report Sibling Consumer",
+      "publisher": "Neutral Fixtures",
+      "version": "1.0.0.6"
     },
     {
       "id": "63ca2fa4-4f03-4f2b-a480-172fef340d3f",
@@ -25,71 +32,36 @@
       "version": "27.0.0.0"
     },
     {
-      "id": "437dbf0e-84ff-417a-965d-ed2bb9650972",
-      "name": "Base Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
-    },
-    {
-      "id": "e92be076-de11-44ed-895e-17031341df29",
-      "name": "AL Language XApp D",
-      "publisher": "Mike Probe Publisher",
+      "id": "dd403d49-b7a9-5b89-abc0-72054bd64ffd",
+      "name": "Neutral Report Followup Owner",
+      "publisher": "Neutral Fixtures",
       "version": "1.0.0.0"
     },
     {
-      "id": "f2a8c113-3c17-4e9a-a5d4-e81b26f07c39",
-      "name": "AL Language XApp F",
-      "publisher": "Whiskey Probe Publisher",
+      "id": "0e74e47b-595b-5c12-80f6-0a8c868d9d1c",
+      "name": "Neutral Report Followup Consumer",
+      "publisher": "Neutral Fixtures",
       "version": "1.0.0.0"
     },
     {
-      "id": "0b3f52e8-9d3a-4f61-b8e2-5a07c3d91f45",
-      "name": "AL Language XApp M",
-      "publisher": "Echo Probe Publisher",
-      "version": "1.0.0.0"
-    },
-    {
-      "id": "b3df6315-d3ae-434a-9c44-1d8e8bfb488f",
-      "name": "AL Language XApp Q",
-      "publisher": "Quebec Probe Publisher",
+      "id": "b1393f2c-c862-5ce6-902a-86f6d17a1260",
+      "name": "Neutral Report Followup Other",
+      "publisher": "Neutral Fixtures",
       "version": "1.0.0.0"
     }
   ],
   "idRanges": [
     {
-      "from": 60000,
-      "to": 60999
+      "from": 69676,
+      "to": 69676
     },
     {
-      "from": 67000,
-      "to": 69999
+      "from": 69656,
+      "to": 69658
     },
     {
-      "from": 70000,
-      "to": 74999
-    },
-    {
-      "from": 50000,
-      "to": 59999
-    },
-    {
-      "from": 61500,
-      "to": 66999
-    },
-    {
-      "from": 75000,
-      "to": 97999
-    },
-    {
-      "from": 99500,
-      "to": 99999
-    },
-    {
-      "from": 98480,
-      "to": 98484
+      "from": 69630,
+      "to": 69630
     }
-  ],
-  "features": [],
-  "runtime": "16.0",
-  "target": "Cloud"
+  ]
 }
