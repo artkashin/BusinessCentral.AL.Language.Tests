@@ -1,76 +1,39 @@
 {
-  "id": "e92be076-de11-44ed-895e-17031341df29",
-  "name": "AL Language XApp D",
-  "publisher": "Mike Probe Publisher",
-  "version": "1.0.0.0",
+  "id": "43000000-1000-4000-8000-860000000500",
+  "name": "Romeo Order D",
+  "publisher": "Zulu",
+  "version": "1.0.0.1",
   "platform": "27.0.0.0",
+  "runtime": "16.0",
+  "target": "Cloud",
   "dependencies": [
     {
-      "id": "cd6a4292-f27b-4af9-89bc-15a5956f5c71",
-      "name": "AL Language XApp A",
-      "publisher": "AL Language",
-      "version": "1.0.0.0"
-    },
-    {
-      "id": "63ca2fa4-4f03-4f2b-a480-172fef340d3f",
-      "name": "System Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
-    },
-    {
-      "id": "437dbf0e-84ff-417a-965d-ed2bb9650972",
-      "name": "Base Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
+      "id": "dc84049e-9ae6-5d2d-890b-94cface80a2a",
+      "name": "Neutral Report Base",
+      "publisher": "Neutral Fixtures",
+      "version": "1.0.0.1"
     }
   ],
   "idRanges": [
     {
-      "from": 54160,
-      "to": 54179
+      "from": 69601,
+      "to": 69601
     },
     {
-      "from": 61160,
-      "to": 61169
+      "from": 69618,
+      "to": 69618
     },
     {
-      "from": 61190,
-      "to": 61194
+      "from": 69673,
+      "to": 69673
     },
     {
-      "from": 61365,
-      "to": 61369
+      "from": 69683,
+      "to": 69683
     },
     {
-      "from": 61390,
-      "to": 61399
-    },
-    {
-      "from": 95830,
-      "to": 95839
-    },
-    {
-      "from": 96305,
-      "to": 96309
-    },
-    {
-      "from": 78265,
-      "to": 78269
-    },
-    {
-      "from": 81795,
-      "to": 81799
-    },
-    {
-      "from": 81806,
-      "to": 81806
-    },
-    {
-      "from": 56308,
-      "to": 56309
+      "from": 69693,
+      "to": 69693
     }
-  ],
-  "features": [],
-  "runtime": "16.0",
-  "target": "Cloud"
+  ]
 }

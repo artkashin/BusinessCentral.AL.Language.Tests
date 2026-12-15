@@ -1,44 +1,35 @@
 {
-  "id": "0b3f52e8-9d3a-4f61-b8e2-5a07c3d91f45",
-  "name": "AL Language XApp M",
-  "publisher": "Echo Probe Publisher",
-  "version": "1.0.0.0",
+  "id": "25000000-1000-4000-8000-320000000400",
+  "name": "Bravo Order E",
+  "publisher": "Kilo",
+  "version": "1.0.0.1",
   "platform": "27.0.0.0",
+  "runtime": "16.0",
+  "target": "Cloud",
   "dependencies": [
     {
-      "id": "cd6a4292-f27b-4af9-89bc-15a5956f5c71",
-      "name": "AL Language XApp A",
-      "publisher": "AL Language",
-      "version": "1.0.0.0"
-    },
-    {
-      "id": "63ca2fa4-4f03-4f2b-a480-172fef340d3f",
-      "name": "System Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
-    },
-    {
-      "id": "437dbf0e-84ff-417a-965d-ed2bb9650972",
-      "name": "Base Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
+      "id": "dc84049e-9ae6-5d2d-890b-94cface80a2a",
+      "name": "Neutral Report Base",
+      "publisher": "Neutral Fixtures",
+      "version": "1.0.0.1"
     }
   ],
   "idRanges": [
     {
-      "from": 61195,
-      "to": 61197
+      "from": 69603,
+      "to": 69603
     },
     {
-      "from": 81807,
-      "to": 81807
+      "from": 69674,
+      "to": 69674
     },
     {
-      "from": 56310,
-      "to": 56310
+      "from": 69684,
+      "to": 69684
+    },
+    {
+      "from": 69694,
+      "to": 69694
     }
-  ],
-  "features": [],
-  "runtime": "16.0",
-  "target": "Cloud"
+  ]
 }

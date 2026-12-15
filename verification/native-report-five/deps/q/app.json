@@ -1,37 +1,39 @@
 {
-  "id": "b3df6315-d3ae-434a-9c44-1d8e8bfb488f",
-  "name": "AL Language XApp Q",
-  "publisher": "Quebec Probe Publisher",
-  "version": "1.0.0.0",
+  "id": "11000000-1000-4000-8000-540000000300",
+  "name": "Alpha Order B",
+  "publisher": "Romeo",
+  "version": "1.0.0.1",
   "platform": "27.0.0.0",
-  "application": "27.0.0.0",
+  "runtime": "16.0",
+  "target": "Cloud",
   "dependencies": [
     {
-      "id": "cd6a4292-f27b-4af9-89bc-15a5956f5c71",
-      "name": "AL Language XApp A",
-      "publisher": "AL Language",
-      "version": "1.0.0.0"
-    },
-    {
-      "id": "63ca2fa4-4f03-4f2b-a480-172fef340d3f",
-      "name": "System Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
-    },
-    {
-      "id": "437dbf0e-84ff-417a-965d-ed2bb9650972",
-      "name": "Base Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
+      "id": "dc84049e-9ae6-5d2d-890b-94cface80a2a",
+      "name": "Neutral Report Base",
+      "publisher": "Neutral Fixtures",
+      "version": "1.0.0.1"
     }
   ],
   "idRanges": [
     {
-      "from": 54460,
-      "to": 54469
+      "from": 69602,
+      "to": 69614
+    },
+    {
+      "from": 69616,
+      "to": 69616
+    },
+    {
+      "from": 69671,
+      "to": 69671
+    },
+    {
+      "from": 69681,
+      "to": 69681
+    },
+    {
+      "from": 69691,
+      "to": 69691
     }
-  ],
-  "features": [],
-  "runtime": "16.0",
-  "target": "Cloud"
+  ]
 }

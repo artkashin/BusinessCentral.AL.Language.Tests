@@ -1,44 +1,43 @@
 {
-  "id": "f2a8c113-3c17-4e9a-a5d4-e81b26f07c39",
-  "name": "AL Language XApp F",
-  "publisher": "Whiskey Probe Publisher",
-  "version": "1.0.0.0",
+  "id": "32000000-1000-4000-8000-920000000100",
+  "name": "Zulu Order A",
+  "publisher": "Bravo",
+  "version": "1.0.0.2",
   "platform": "27.0.0.0",
+  "runtime": "16.0",
+  "target": "Cloud",
   "dependencies": [
     {
-      "id": "cd6a4292-f27b-4af9-89bc-15a5956f5c71",
-      "name": "AL Language XApp A",
-      "publisher": "AL Language",
-      "version": "1.0.0.0"
-    },
-    {
-      "id": "63ca2fa4-4f03-4f2b-a480-172fef340d3f",
-      "name": "System Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
-    },
-    {
-      "id": "437dbf0e-84ff-417a-965d-ed2bb9650972",
-      "name": "Base Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
+      "id": "dc84049e-9ae6-5d2d-890b-94cface80a2a",
+      "name": "Neutral Report Base",
+      "publisher": "Neutral Fixtures",
+      "version": "1.0.0.1"
     }
   ],
   "idRanges": [
     {
-      "from": 61198,
-      "to": 61199
+      "from": 69604,
+      "to": 69613
     },
     {
-      "from": 81808,
-      "to": 81808
+      "from": 69615,
+      "to": 69615
     },
     {
-      "from": 56311,
-      "to": 56311
+      "from": 69670,
+      "to": 69670
+    },
+    {
+      "from": 69680,
+      "to": 69680
+    },
+    {
+      "from": 69685,
+      "to": 69685
+    },
+    {
+      "from": 69690,
+      "to": 69690
     }
-  ],
-  "features": [],
-  "runtime": "16.0",
-  "target": "Cloud"
+  ]
 }
