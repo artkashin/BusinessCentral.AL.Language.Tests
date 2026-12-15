@@ -1,91 +1,34 @@
 {
-  "id": "c87ced6d-11a6-4ad2-87c7-ac10083d0a2f",
-  "name": "AL Language XApp B",
-  "publisher": "Zulu Probe Publisher",
+  "name": "Neutral Layout 3",
+  "id": "23fedabc-7156-4f34-9b99-31e534768bc2",
   "version": "1.0.0.0",
-  "brief": "Cross-app fixture B: extends the objects of cross-app fixture A.",
-  "description": "Table extensions of cross-app fixture A's tables, a page with a protected variable whose type comes from the AL Internals Test Fixture app, and subscribers of the cross-app order probe. Depends on cross-app fixture A and the AL Internals Test Fixture. The app id, name and publisher are fixed on purpose: they decide the candidate orders of the cross-app subscriber order probe (CONTRIBUTING.md, \"Multi-app fixtures\"). Do not change them.",
-  "privacyStatement": "",
-  "EULA": "",
-  "help": "",
-  "url": "",
-  "logo": "",
+  "publisher": "Neutral Fixtures",
   "platform": "27.0.0.0",
+  "runtime": "16.0",
   "dependencies": [
     {
-      "id": "f1e2d3c4-b5a6-7890-fedc-ba9876543210",
-      "name": "AL Internals Test Fixture",
-      "publisher": "AL Language",
-      "version": "1.0.0.0"
+      "name": "Neutral Layout 1",
+      "id": "21fedabc-7156-4f34-9b99-31e534768bc2",
+      "version": "1.0.0.0",
+      "publisher": "Neutral Fixtures"
     },
     {
-      "id": "cd6a4292-f27b-4af9-89bc-15a5956f5c71",
-      "name": "AL Language XApp A",
-      "publisher": "AL Language",
-      "version": "1.0.0.0"
+      "name": "Neutral Layout 5",
+      "id": "25fedabc-7156-4f34-9b99-31e534768bc2",
+      "version": "1.0.0.0",
+      "publisher": "Neutral Fixtures"
     },
     {
-      "id": "63ca2fa4-4f03-4f2b-a480-172fef340d3f",
-      "name": "System Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
-    },
-    {
-      "id": "437dbf0e-84ff-417a-965d-ed2bb9650972",
-      "name": "Base Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
+      "name": "Neutral Layout 6",
+      "id": "26fedabc-7156-4f34-9b99-31e534768bc2",
+      "version": "1.0.0.0",
+      "publisher": "Neutral Fixtures"
     }
   ],
-  "screenshots": [],
   "idRanges": [
-    { "from": 79950, "to": 79979 },
-    { "from": 54120, "to": 54139 },
     {
-      "from": 61110,
-      "to": 61119
-    },
-    {
-      "from": 61140,
-      "to": 61149
-    },
-    {
-      "from": 61185,
-      "to": 61189
-    },
-    {
-      "from": 61355,
-      "to": 61359
-    },
-    {
-      "from": 61380,
-      "to": 61389
-    },
-    {
-      "from": 95524,
-      "to": 95525
-    },
-    {
-      "from": 95830,
-      "to": 95839
-    },
-    { "from": 95840, "to": 95849 },
-    { "from": 96295, "to": 96299 },
-    { "from": 98475, "to": 98479 },
-    { "from": 77151, "to": 77151 },
-    { "from": 61178, "to": 61178 },
-    { "from": 98500, "to": 98504 },
-    { "from": 98515, "to": 98519 },
-    { "from": 98530, "to": 98539 },
-    { "from": 78245, "to": 78259 },
-    { "from": 78295, "to": 78299 },
-    { "from": 78357, "to": 78359 },
-    { "from": 81785, "to": 81789 },
-    { "from": 81805, "to": 81805 },
-    { "from": 56306, "to": 56306 },
-    { "from": 93980, "to": 93989 }
-  ],
-  "features": [],
-  "runtime": "18.0",
-  "target": "Cloud"
+      "from": 69500,
+      "to": 69599
+    }
+  ]
 }
