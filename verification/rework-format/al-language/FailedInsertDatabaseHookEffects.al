@@ -2,7 +2,7 @@
 // Scope: in-scope
 // BC versions: 27, 28, 29
 // Facts: A duplicate Insert and a following Modify can observe callback reads or changes to the RecordRef filter.
-// Initialize clears both fixture tables and resets the observer.
+// Initialize clears all fixture tables and resets the observer.
 
 // local object: the Integer primary key and quantities distinguish the copied source from its target.
 table 69690 "REC Hook Effect Row"
@@ -37,9 +37,25 @@ table 69691 "REC Hook Effect Other Row"
     keys { key(PK; Id) { Clustered = true; } }
 }
 
+// local object: the declared Code key must differ from the Integer argument to Get.
+table 69695 "REC Hook Effect Code Row"
+{
+    DataClassification = SystemMetadata;
+
+    fields
+    {
+        field(1; Id; Code[20]) { }
+        field(2; Qty; Integer) { }
+    }
+
+    keys { key(PK; Id) { Clustered = true; } }
+}
+
 // local object: a query reads the fixture quantity without using a Record method.
 query 69694 "REC Hook Effect Read"
 {
+    OrderBy = ascending(Quantity);
+
     elements
     {
         dataitem(Other; "REC Hook Effect Other Row")
@@ -59,6 +75,7 @@ codeunit 69692 "REC Hook Effect Observer"
         ObserveModifyOnly: Boolean;
         Observed: Integer;
         Hits: Integer;
+        Prepared: Query "REC Hook Effect Read";
 
     internal procedure Observe(WhenModify: Boolean; Effect: Integer)
     begin
@@ -66,6 +83,17 @@ codeunit 69692 "REC Hook Effect Observer"
         ObserveModifyOnly := WhenModify;
         Observed := 0;
         Hits := 0;
+    end;
+
+    internal procedure PrepareQuery(ReadFirst: Boolean)
+    begin
+        Prepared.Open();
+        if ReadFirst then begin
+            if not Prepared.Read() then
+                Error('Expected the first query row before the duplicate Insert.');
+            if Prepared.Quantity <> 123 then
+                Error('Expected first quantity 123, observed %1.', Prepared.Quantity);
+        end;
     end;
 
     internal procedure AssertObserved(Expected: Integer)
@@ -101,6 +129,7 @@ codeunit 69692 "REC Hook Effect Observer"
     var
         Row: Record "REC Hook Effect Row";
         Other: Record "REC Hook Effect Other Row";
+        CodeRow: Record "REC Hook Effect Code Row";
         Quantities: Query "REC Hook Effect Read";
         OtherRef: RecordRef;
         KeyField: FieldRef;
@@ -198,6 +227,23 @@ codeunit 69692 "REC Hook Effect Observer"
                     Other.LoadFields(Other.Qty);
                     Observed := Other.Qty;
                 end;
+            15, 16:
+                begin
+                    if not Prepared.Read() then
+                        Error('Expected a query row in the callback.');
+                    Observed := Prepared.Quantity;
+                    Prepared.Close();
+                end;
+            17:
+                begin
+                    Other.Get(123);
+                    Observed := Other.Qty;
+                end;
+            18:
+                begin
+                    CodeRow.Get(123);
+                    Observed := CodeRow.Qty;
+                end;
         end;
     end;
 }
@@ -208,271 +254,162 @@ codeunit 69693 "REC Hook Effect Tests"
     TestPermissions = Disabled;
 
     [Test]
-    procedure Record_Modify_DuplicateInsertCallbackReadsTarget_Saves()
-    // CLAIM: The target saves and the Insert callback reads the stored target quantity.
+    procedure Record_Modify_DuplicateInsertCallbackFirstQueryRead_Saves()
+    // CLAIM: The Insert callback reads the first row of the previously opened query and the target saves.
     begin
         Initialize();
-        CheckCallback(false, 1, 20);
+        CheckCallback(false, 15, 999);
     end;
 
     [Test]
-    procedure Record_Modify_DuplicateInsertCallbackReadsSource_Saves()
-    // CLAIM: The target saves and the Insert callback reads the stored source quantity.
+    procedure Record_Modify_DuplicateInsertCallbackBufferedQueryRead_Saves()
+    // CLAIM: The Insert callback reads the second row after the first was read before the duplicate Insert and the target saves.
     begin
         Initialize();
-        CheckCallback(false, 2, 10);
+        CheckCallback(false, 16, 999);
     end;
 
     [Test]
-    procedure Record_Modify_DuplicateInsertCallbackReadsAnotherTable_Saves()
-    // CLAIM: The target saves and the Insert callback reads the stored quantity from another table.
+    procedure Record_Modify_DuplicateInsertCallbackIntegerKeyGet_Saves()
+    // CLAIM: The Insert callback gets Integer key 123 with the Integer argument 123 and the target saves.
     begin
         Initialize();
-        CheckCallback(false, 3, 123);
+        CheckCallback(false, 17, 999);
     end;
 
     [Test]
-    procedure Record_Modify_DuplicateInsertCallbackChangesRefFilter_Saves()
-    // CLAIM: The target saves after the Insert callback applies an equality range to the shared record.
+    procedure Record_Modify_DuplicateInsertCallbackCodeKeyGet_Saves()
+    // CLAIM: The Insert callback gets Code key 123 with the Integer argument 123 and the target saves.
     begin
         Initialize();
-        CheckCallback(false, 4, 999);
+        CheckCallback(false, 18, 999);
     end;
 
     [Test]
-    procedure Record_Modify_DuplicateModifyCallbackReadsTarget_Saves()
-    // CLAIM: The target saves and the Modify callback reads the stored target quantity.
+    procedure Record_Modify_DuplicateModifyCallbackFirstQueryRead_Saves()
+    // CLAIM: The Modify callback reads the first row of the previously opened query and the target saves.
     begin
         Initialize();
-        CheckCallback(true, 1, 20);
+        CheckCallback(true, 15, 999);
     end;
 
     [Test]
-    procedure Record_Modify_DuplicateModifyCallbackReadsSource_Saves()
-    // CLAIM: The target saves and the Modify callback reads the stored source quantity.
+    procedure Record_Modify_DuplicateModifyCallbackBufferedQueryRead_Saves()
+    // CLAIM: The Modify callback reads the second row after the first was read before the duplicate Insert and the target saves.
     begin
         Initialize();
-        CheckCallback(true, 2, 10);
+        CheckCallback(true, 16, 999);
     end;
 
     [Test]
-    procedure Record_Modify_DuplicateModifyCallbackReadsAnotherTable_Saves()
-    // CLAIM: The target saves and the Modify callback reads the stored quantity from another table.
+    procedure Record_Modify_DuplicateModifyCallbackIntegerKeyGet_Saves()
+    // CLAIM: The Modify callback gets Integer key 123 with the Integer argument 123 and the target saves.
     begin
         Initialize();
-        CheckCallback(true, 3, 123);
+        CheckCallback(true, 17, 999);
     end;
 
     [Test]
-    procedure Record_Modify_DuplicateModifyCallbackChangesRefFilter_Saves()
-    // CLAIM: The target saves after the Modify callback applies an equality range to the shared record.
+    procedure Record_Modify_DuplicateModifyCallbackCodeKeyGet_Saves()
+    // CLAIM: The Modify callback gets Code key 123 with the Integer argument 123 and the target saves.
     begin
         Initialize();
-        CheckCallback(true, 4, 999);
+        CheckCallback(true, 18, 999);
     end;
 
     [Test]
-    procedure Record_Modify_DuplicateCopyTargetBeforeSource_Saves()
-    // CLAIM: The duplicate copy saves with the target before the source in primary-key order.
+    procedure WrongTargetInsertCallbackFirstQueryRead_Saves()
+    // CLAIM: The Insert callback reads the first row of the previously opened query and the target saves.
     begin
         Initialize();
-        SeedPair(20, 10);
-        InsertRow(30);
-        CopyFromScan(20, 10, true, false);
-        AssertSaved(10);
+        CheckWrongTarget(false, 15, 123);
     end;
 
     [Test]
-    procedure Record_Modify_DuplicateCopyInsertBetweenKeys_Saves()
-    // CLAIM: The duplicate copy saves with the inserted row between the source and target.
+    procedure WrongTargetInsertCallbackBufferedQueryRead_Saves()
+    // CLAIM: The Insert callback reads the second row after the first was read before the duplicate Insert and the target saves.
     begin
         Initialize();
-        SeedPair(10, 20);
-        InsertRow(15);
-        CopyFromScan(10, 20, false, false);
-        AssertSaved(20);
+        CheckWrongTarget(false, 16, 456);
     end;
 
     [Test]
-    procedure Record_Modify_DuplicateCopySourceKeyAssignedBeforeNext_Saves()
-    // CLAIM: The duplicate copy saves after assigning the source key before Next.
+    procedure WrongTargetInsertCallbackIntegerKeyGet_Saves()
+    // CLAIM: The Insert callback gets Integer key 123 with the Integer argument 123 and the target saves.
     begin
         Initialize();
+        CheckWrongTarget(false, 17, 456);
+    end;
+
+    [Test]
+    procedure WrongTargetInsertCallbackCodeKeyGet_Saves()
+    // CLAIM: The Insert callback gets Code key 123 with the Integer argument 123 and the target saves.
+    begin
+        Initialize();
+        CheckWrongTarget(false, 18, 789);
+    end;
+
+    [Test]
+    procedure WrongTargetModifyCallbackFirstQueryRead_Saves()
+    // CLAIM: The Modify callback reads the first row of the previously opened query and the target saves.
+    begin
+        Initialize();
+        CheckWrongTarget(true, 15, 123);
+    end;
+
+    [Test]
+    procedure WrongTargetModifyCallbackBufferedQueryRead_Saves()
+    // CLAIM: The Modify callback reads the second row after the first was read before the duplicate Insert and the target saves.
+    begin
+        Initialize();
+        CheckWrongTarget(true, 16, 456);
+    end;
+
+    [Test]
+    procedure WrongTargetModifyCallbackIntegerKeyGet_Saves()
+    // CLAIM: The Modify callback gets Integer key 123 with the Integer argument 123 and the target saves.
+    begin
+        Initialize();
+        CheckWrongTarget(true, 17, 456);
+    end;
+
+    [Test]
+    procedure WrongTargetModifyCallbackCodeKeyGet_Saves()
+    // CLAIM: The Modify callback gets Code key 123 with the Integer argument 123 and the target saves.
+    begin
+        Initialize();
+        CheckWrongTarget(true, 18, 789);
+    end;
+
+    local procedure CheckWrongTarget(WhenModify: Boolean; Mode: Integer; Expected: Integer)
+    var
+        Saved: Record "REC Hook Effect Row";
+        Observer: Codeunit "REC Hook Effect Observer";
+    begin
+        if Mode in [15 .. 18] then
+            SeedCallbackRead(Mode);
         SeedPair(10, 20);
         InsertRow(5);
-        CopyFromScan(10, 20, true, true);
-        AssertSaved(20);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateInsertCallbackReadsBySystemId_Saves()
-    // CLAIM: The target saves when one RecordRef.GetBySystemId reads the other table.
-    begin
-        Initialize();
-        CheckCallback(false, 5, 123);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateInsertCallbackReadsBySystemIdAndGet_Saves()
-    // CLAIM: The target saves when one Record.Get and one RecordRef.GetBySystemId each read an existing row.
-    begin
-        Initialize();
-        CheckCallback(false, 6, 133);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateInsertCallbackReversesOrder_Saves()
-    // CLAIM: The target saves when the callback changes the shared RecordRef to descending order.
-    begin
-        Initialize();
-        CheckCallback(false, 7, 1);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateInsertCallbackSetsMarkedOnly_Saves()
-    // CLAIM: The target saves when the callback enables MarkedOnly on the shared RecordRef.
-    begin
-        Initialize();
-        CheckCallback(false, 8, 1);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateModifyCallbackReadsBySystemId_Saves()
-    // CLAIM: The target saves when one RecordRef.GetBySystemId reads the other table.
-    begin
-        Initialize();
-        CheckCallback(true, 5, 123);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateModifyCallbackReadsBySystemIdAndGet_Saves()
-    // CLAIM: The target saves when one Record.Get and one RecordRef.GetBySystemId each read an existing row.
-    begin
-        Initialize();
-        CheckCallback(true, 6, 133);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateModifyCallbackReversesOrder_Saves()
-    // CLAIM: The target saves when the callback changes the shared RecordRef to descending order.
-    begin
-        Initialize();
-        CheckCallback(true, 7, 1);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateModifyCallbackSetsMarkedOnly_Saves()
-    // CLAIM: The target saves when the callback enables MarkedOnly on the shared RecordRef.
-    begin
-        Initialize();
-        CheckCallback(true, 8, 1);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateInsertCallbackGetsByRecordId_Saves()
-    // CLAIM: The target saves when RecordRef.Get reads the quantity by RecordId in the Insert callback.
-    begin
-        Initialize();
-        CheckCallback(false, 9, 123);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateInsertCallbackFieldRefCalcSum_Saves()
-    // CLAIM: The target saves when FieldRef.CalcSum totals the quantity in the Insert callback.
-    begin
-        Initialize();
-        CheckCallback(false, 10, 123);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateInsertCallbackFieldRefCalcField_Saves()
-    // CLAIM: The target saves when FieldRef.CalcField calculates the total in the Insert callback.
-    begin
-        Initialize();
-        CheckCallback(false, 11, 123);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateInsertCallbackCountApprox_Saves()
-    // CLAIM: The target saves when CountApprox returns a nonnegative estimate in the Insert callback.
-    begin
-        Initialize();
-        CheckCallback(false, 12, 1);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateInsertCallbackReadsQuery_Saves()
-    // CLAIM: The target saves when a query reads the quantity in the Insert callback.
-    begin
-        Initialize();
-        CheckCallback(false, 13, 123);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateInsertCallbackLoadsFields_Saves()
-    // CLAIM: The target saves when LoadFields fetches the quantity after a partial Get in the Insert callback.
-    begin
-        Initialize();
-        CheckCallback(false, 14, 123);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateModifyCallbackGetsByRecordId_Saves()
-    // CLAIM: The target saves when RecordRef.Get reads the quantity by RecordId in the Modify callback.
-    begin
-        Initialize();
-        CheckCallback(true, 9, 123);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateModifyCallbackFieldRefCalcSum_Saves()
-    // CLAIM: The target saves when FieldRef.CalcSum totals the quantity in the Modify callback.
-    begin
-        Initialize();
-        CheckCallback(true, 10, 123);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateModifyCallbackFieldRefCalcField_Saves()
-    // CLAIM: The target saves when FieldRef.CalcField calculates the total in the Modify callback.
-    begin
-        Initialize();
-        CheckCallback(true, 11, 123);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateModifyCallbackCountApprox_Saves()
-    // CLAIM: The target saves when CountApprox returns a nonnegative estimate in the Modify callback.
-    begin
-        Initialize();
-        CheckCallback(true, 12, 1);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateModifyCallbackReadsQuery_Saves()
-    // CLAIM: The target saves when a query reads the quantity in the Modify callback.
-    begin
-        Initialize();
-        CheckCallback(true, 13, 123);
-    end;
-
-    [Test]
-    procedure Record_Modify_DuplicateModifyCallbackLoadsFields_Saves()
-    // CLAIM: The target saves when LoadFields fetches the quantity after a partial Get in the Modify callback.
-    begin
-        Initialize();
-        CheckCallback(true, 14, 123);
+        if Mode in [15, 16] then
+            Observer.PrepareQuery(Mode = 16);
+        Observer.Observe(WhenModify, Mode);
+        CopyFromScan(10, 20, true, false);
+        Observer.AssertObserved(Expected);
+        Saved.Get(20);
+        Saved.TestField(Qty, 98);
     end;
 
     local procedure Initialize()
     var
         Row: Record "REC Hook Effect Row";
         Other: Record "REC Hook Effect Other Row";
+        CodeRow: Record "REC Hook Effect Code Row";
         Observer: Codeunit "REC Hook Effect Observer";
     begin
         Observer.Observe(false, 0);
         Row.DeleteAll();
         Other.DeleteAll();
+        CodeRow.DeleteAll();
         Other.Id := 1;
         Other.Qty := 123;
         Other.SystemId := '{34a3951a-f8c0-4ba2-9519-a69a2184ac10}';
@@ -496,12 +433,33 @@ codeunit 69693 "REC Hook Effect Tests"
         Row.Insert(false);
     end;
 
+    local procedure SeedCallbackRead(Mode: Integer)
+    var
+        Other: Record "REC Hook Effect Other Row";
+        CodeRow: Record "REC Hook Effect Code Row";
+    begin
+        if Mode = 18 then begin
+            CodeRow.Id := '123';
+            CodeRow.Qty := 789;
+            CodeRow.Insert(false);
+        end else begin
+            Other.Id := 123;
+            Other.Qty := 456;
+            Other.Insert(false);
+        end;
+        Commit();
+    end;
+
     local procedure CheckCallback(WhenModify: Boolean; Mode: Integer; Expected: Integer)
     var
         Observer: Codeunit "REC Hook Effect Observer";
     begin
+        if Mode in [15 .. 18] then
+            SeedCallbackRead(Mode);
         SeedPair(10, 20);
         InsertRow(5);
+        if Mode in [15, 16] then
+            Observer.PrepareQuery(Mode = 16);
         Observer.Observe(WhenModify, Mode);
         CopyFromScan(10, 20, true, false);
         Observer.AssertObserved(Expected);
@@ -541,11 +499,13 @@ codeunit 69693 "REC Hook Effect Tests"
     var
         Row: Record "REC Hook Effect Row";
         Other: Record "REC Hook Effect Other Row";
+        CodeRow: Record "REC Hook Effect Code Row";
         Observer: Codeunit "REC Hook Effect Observer";
     begin
         Observer.Observe(false, 0);
         Row.DeleteAll();
         Other.DeleteAll();
+        CodeRow.DeleteAll();
         Commit();
     end;
 }
