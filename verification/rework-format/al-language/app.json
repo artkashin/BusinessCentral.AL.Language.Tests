@@ -1,25 +1,22 @@
 {
-  "id": "ef409d28-2f62-4f48-982e-09058b041d50",
-  "name": "Neutral Filtered Batch Copy",
+  "id": "ef8073e4-0193-4719-8c11-9d0155e5dc3d",
+  "name": "Neutral Failed Insert Callback Effects",
   "publisher": "Neutral Fixtures",
   "version": "1.0.0.0",
   "platform": "27.0.0.0",
   "runtime": "16.0",
   "idRanges": [
     {
-      "from": 59480,
-      "to": 59484
-    },
-    {
       "from": 60021,
       "to": 60021
     },
     {
       "from": 69570,
-      "to": 69694
+      "to": 69578
+    },
+    {
+      "from": 69690,
+      "to": 69695
     }
-  ],
-  "preprocessorSymbols": [
-    "SYSTEM_ONLY"
   ]
 }
