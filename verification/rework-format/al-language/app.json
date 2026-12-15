@@ -1,25 +1,30 @@
 {
-  "id": "ef409d28-2f62-4f48-982e-09058b041d50",
-  "name": "Neutral Filtered Batch Copy",
+  "id": "331d06f8-f319-4a04-8f12-74e756ea21fb",
+  "name": "Decimal Caption Part",
   "publisher": "Neutral Fixtures",
   "version": "1.0.0.0",
-  "platform": "27.0.0.0",
   "runtime": "16.0",
-  "idRanges": [
+  "platform": "27.0.0.0",
+  "dependencies": [
     {
-      "from": 59480,
-      "to": 59484
-    },
-    {
-      "from": 60021,
-      "to": 60021
-    },
-    {
-      "from": 69570,
-      "to": 69694
+      "id": "63ca2fa4-4f03-4f2b-a480-172fef340d3f",
+      "name": "System Application",
+      "publisher": "Microsoft",
+      "version": "27.0.0.0"
     }
   ],
-  "preprocessorSymbols": [
-    "SYSTEM_ONLY"
+  "idRanges": [
+    {
+      "from": 69983,
+      "to": 69984
+    },
+    {
+      "from": 62400,
+      "to": 62400
+    },
+    {
+      "from": 51883,
+      "to": 51883
+    }
   ]
 }
