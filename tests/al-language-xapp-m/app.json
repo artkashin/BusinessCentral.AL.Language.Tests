@@ -1,45 +1,64 @@
 {
-  "id": "0b3f52e8-9d3a-4f61-b8e2-5a07c3d91f45",
-  "name": "AL Language XApp M",
-  "publisher": "Echo Probe Publisher",
+  "name": "Neutral Layout 2",
+  "id": "22fedabc-7156-4f34-9b99-31e534768bc2",
   "version": "1.0.0.0",
-  "brief": "Cross-app fixture M (app E of the order rule probe): one report extension of a report of cross-app fixture A; depends on A only.",
-  "description": "Holds one report extension of a report of cross-app fixture A (al-runner issue 7358, the order rule of report extensions from apps with no dependency path between them). Depends on cross-app fixture A only; no app depends on it. The app id, name and publisher are fixed on purpose: with B and D they decide the candidate orders of the probe (tests/al-language-xapp-a/R7358XaOrderRule.al). Do not change them.",
-  "privacyStatement": "",
-  "EULA": "",
-  "help": "",
-  "url": "",
+  "publisher": "Neutral Fixtures",
   "platform": "27.0.0.0",
+  "runtime": "16.0",
   "dependencies": [
     {
-      "id": "cd6a4292-f27b-4af9-89bc-15a5956f5c71",
-      "name": "AL Language XApp A",
-      "publisher": "AL Language",
-      "version": "1.0.0.0"
+      "name": "Neutral Layout 1",
+      "id": "21fedabc-7156-4f34-9b99-31e534768bc2",
+      "version": "1.0.0.0",
+      "publisher": "Neutral Fixtures"
     },
     {
-      "id": "63ca2fa4-4f03-4f2b-a480-172fef340d3f",
-      "name": "System Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
+      "name": "Neutral Layout 3",
+      "id": "23fedabc-7156-4f34-9b99-31e534768bc2",
+      "version": "1.0.0.0",
+      "publisher": "Neutral Fixtures"
     },
     {
-      "id": "437dbf0e-84ff-417a-965d-ed2bb9650972",
-      "name": "Base Application",
-      "publisher": "Microsoft",
-      "version": "27.0.0.0"
+      "name": "Neutral Layout 5",
+      "id": "25fedabc-7156-4f34-9b99-31e534768bc2",
+      "version": "1.0.0.0",
+      "publisher": "Neutral Fixtures"
+    },
+    {
+      "name": "Neutral Layout 6",
+      "id": "26fedabc-7156-4f34-9b99-31e534768bc2",
+      "version": "1.0.0.0",
+      "publisher": "Neutral Fixtures"
+    },
+    {
+      "name": "Neutral Layout 8",
+      "id": "28fedabc-7156-4f34-9b99-31e534768bc2",
+      "version": "1.0.0.0",
+      "publisher": "Neutral Fixtures"
+    },
+    {
+      "name": "Neutral Layout 9",
+      "id": "29fedabc-7156-4f34-9b99-31e534768bc2",
+      "version": "1.0.0.0",
+      "publisher": "Neutral Fixtures"
+    },
+    {
+      "name": "Neutral Layout 10",
+      "id": "30fedabc-7156-4f34-9b99-31e534768bc2",
+      "version": "1.0.0.0",
+      "publisher": "Neutral Fixtures"
+    },
+    {
+      "name": "Neutral Layout 13",
+      "id": "33fedabc-7156-4f34-9b99-31e534768bc2",
+      "version": "1.0.0.0",
+      "publisher": "Neutral Fixtures"
     }
   ],
-  "screenshots": [],
   "idRanges": [
     {
-      "from": 61195,
-      "to": 61197
-    },
-    { "from": 81807, "to": 81807 },
-    { "from": 56310, "to": 56310 }
-  ],
-  "features": [],
-  "runtime": "18.0",
-  "target": "Cloud"
+      "from": 69500,
+      "to": 69599
+    }
+  ]
 }
