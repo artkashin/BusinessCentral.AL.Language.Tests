@@ -1,202 +1,124 @@
-// BC Documentation: https://learn.microsoft.com/dynamics365/business-central/dev-itpro/developer/properties/devenv-captionclass-property
-// Scope: in-scope (Cloud-compatible)
+// BC Documentation: https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/methods-auto/record/record-insert-boolean-method
+// Scope: in-scope (Cloud). Uses only platform records.
 // BC versions: 27.5, 28.5, 29.0
 
-using System.Reflection;
-
-// local object: the Document key supplies the link while the first line is entered.
-table 69986 "REC Mixed Header"
+// local object: the empty Media field supplies the ID to the subscriber.
+table 69986 "TM Empty Source"
 {
     DataClassification = SystemMetadata;
+
     fields
     {
-        field(1; Id; Code[20]) { }
-        field(2; Active; Boolean) { }
+        field(1; Entry; Integer) { }
+        field(2; Picture; Media) { }
     }
-    keys { key(PK; Id) { Clustered = true; } }
-}
 
-// local object: the field types, literal suffixes and field order define the resolver observations.
-table 69987 "REC Mixed Line"
-{
-    DataClassification = SystemMetadata;
-    fields
+    keys
     {
-        field(1; Parent; Code[20]) { }
-        field(5; Token; Code[20]) { }
-        field(2; Id; Integer) { }
-        field(11; Base1; Decimal) { CaptionClass = 'MixLine,Cell1'; }
-        field(12; Base2; Decimal) { CaptionClass = 'MixLine,Cell2'; }
-        field(13; Base3; Decimal) { CaptionClass = 'MixLine,Cell3'; }
-        field(14; Base4; Decimal) { CaptionClass = 'MixLine,Cell4'; }
-        field(15; Base5; Decimal) { CaptionClass = 'MixLine,Cell5'; }
-        field(16; Base6; Decimal) { CaptionClass = 'MixLine,Cell6'; }
-        field(21; Entry1; Decimal) { CaptionClass = 'MixLine,Cell1,Edited'; }
-        field(22; Entry2; Decimal) { CaptionClass = 'MixLine,Cell2,Edited'; }
-        field(23; Entry3; Decimal) { CaptionClass = 'MixLine,Cell3,Edited'; }
-        field(24; Entry4; Decimal) { CaptionClass = 'MixLine,Cell4,Edited'; }
-        field(25; Entry5; Decimal) { CaptionClass = 'MixLine,Cell5,Edited'; }
-        field(26; Entry6; Decimal) { CaptionClass = 'MixLine,Cell6,Edited'; }
-        field(31; Flag1; Boolean) { CaptionClass = 'MixLine,Cell1,Flag'; }
-        field(32; Flag2; Boolean) { CaptionClass = 'MixLine,Cell2,Flag'; }
-        field(33; Flag3; Boolean) { CaptionClass = 'MixLine,Cell3,Flag'; }
-        field(34; Flag4; Boolean) { CaptionClass = 'MixLine,Cell4,Flag'; }
-        field(35; Flag5; Boolean) { CaptionClass = 'MixLine,Cell5,Flag'; }
-        field(36; Flag6; Boolean) { CaptionClass = 'MixLine,Cell6,Flag'; }
+        key(PK; Entry) { Clustered = true; }
     }
-    keys { key(PK; Parent, Id) { Clustered = true; } }
-}
 
-// local object: the second write follows New on a delayed-insert ListPart.
-page 69987 "REC Mixed Lines"
-{
-    PageType = ListPart;
-    SourceTable = "REC Mixed Line";
-    DelayedInsert = true;
-    AutoSplitKey = true;
-
-    layout
-    {
-        area(Content)
-        {
-            repeater(Rows)
-            {
-                field(Token; Rec.Token) { ApplicationArea = All; }
-                field(Base1; Rec.Base1) { ApplicationArea = All; }
-                field(Base2; Rec.Base2) { ApplicationArea = All; }
-                field(Base3; Rec.Base3) { ApplicationArea = All; }
-                field(Base4; Rec.Base4) { ApplicationArea = All; }
-                field(Base5; Rec.Base5) { ApplicationArea = All; }
-                field(Base6; Rec.Base6) { ApplicationArea = All; }
-                field(Entry1; Rec.Entry1) { ApplicationArea = All; }
-                field(Entry2; Rec.Entry2) { ApplicationArea = All; }
-                field(Entry3; Rec.Entry3) { ApplicationArea = All; }
-                field(Entry4; Rec.Entry4) { ApplicationArea = All; }
-                field(Entry5; Rec.Entry5) { ApplicationArea = All; }
-                field(Entry6; Rec.Entry6) { ApplicationArea = All; }
-                field(Flag1; Rec.Flag1) { ApplicationArea = All; }
-                field(Flag2; Rec.Flag2) { ApplicationArea = All; }
-                field(Flag3; Rec.Flag3) { ApplicationArea = All; }
-                field(Flag4; Rec.Flag4) { ApplicationArea = All; }
-                field(Flag5; Rec.Flag5) { ApplicationArea = All; }
-                field(Flag6; Rec.Flag6) { ApplicationArea = All; }
-            }
-        }
-    }
-}
-
-// local object: a new Document hosts the linked ListPart during writes.
-page 69986 "REC Mixed Document"
-{
-    PageType = Document;
-    PopulateAllFields = true;
-    SourceTableView = where(Active = const(true));
-    SourceTable = "REC Mixed Header";
-
-    layout
-    {
-        area(Content)
-        {
-            group(General)
-            {
-                field(Id; Rec.Id) { ApplicationArea = All; }
-            }
-            part(Lines; "REC Mixed Lines")
-            {
-                ApplicationArea = All;
-                SubPageLink = Parent = field(Id);
-            }
-        }
-    }
-}
-
-// local object: only this subscriber records the order of the mixed field classes for this test.
-codeunit 69986 "REC Mixed Log"
-{
-    SingleInstance = true;
-
-    var
-        Calls: Text;
-
-    procedure Take(): Text
-    var
-        Snapshot: Text;
+    [IntegrationEvent(false, false)]
+    local procedure OnReadPicture(var Source: Record "TM Empty Source")
     begin
-        Snapshot := Calls;
-        Clear(Calls);
-        exit(Snapshot);
     end;
 
-    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Caption Class", 'OnResolveCaptionClass', '', true, true)]
-    local procedure OnResolve(CaptionArea: Text; CaptionExpr: Text; Language: Integer; var Caption: Text; var Resolved: Boolean)
+    procedure ReadPicture()
     begin
-        if CaptionArea <> 'MixLine' then
-            exit;
-        Calls += '[' + CaptionExpr + ']';
-        Caption := CaptionExpr;
-        Resolved := true;
+        OnReadPicture(Rec);
     end;
 }
 
-codeunit 51883 "REC LiteralFieldCapti Tests"
+// local object: exercise Insert(false) from a manually bound event subscriber.
+codeunit 69987 "TM Empty Subscriber"
+{
+    EventSubscriberInstance = Manual;
+
+    [EventSubscriber(ObjectType::Table, Database::"TM Empty Source", 'OnReadPicture', '', false, false)]
+    local procedure StorePicture(var Source: Record "TM Empty Source")
+    var
+        Row: Record "Tenant Media";
+    begin
+        Row.Init();
+        Row.ID := Source.Picture.MediaId();
+        if not IsNullGuid(Row.ID) then
+            Error('Expected the ID of an empty picture to be null.');
+        Row.Description := 'Empty picture';
+        Row.Insert(false);
+        if not IsNullGuid(Row.ID) then
+            Error('Insert changed the empty picture ID.');
+    end;
+}
+
+codeunit 51883 "TM Empty ID Tests"
 {
     Subtype = Test;
     TestPermissions = Disabled;
 
     [Test]
-    procedure ListPart_SetValue_MixedCaptionFields_ResolvesOnce()
+    procedure Record_Insert_EmptyMediaIdSubscriber_ReadsBack()
     var
-        Doc: TestPage "REC Mixed Document";
-        Log: Codeunit "REC Mixed Log";
-        Line: Record "REC Mixed Line";
-        AfterHeader: Text;
-        AtFirst: Text;
-        AtSecond: Text;
-        Value: Decimal;
+        Source: Record "TM Empty Source";
+        Subscriber: Codeunit "TM Empty Subscriber";
+        EmptyId: Guid;
     begin
         Initialize();
-        Log.Take();
-        Doc.OpenNew();
-        Doc.Id.SetValue('D01');
-        AfterHeader := Log.Take();
-        Value := 10;
-        Doc.Lines.Token.SetValue('ONE');
-        Doc.Lines.Entry1.SetValue(Value);
-        Doc.Lines.Entry2.SetValue(Value);
-        AtFirst := Log.Take();
-        Doc.Lines.New();
-        Value := 20;
-        Doc.Lines.Token.SetValue('TWO');
-        Doc.Lines.Entry1.SetValue(Value);
-        Doc.Lines.Entry2.SetValue(Value);
-        AtSecond := Log.Take();
-        Doc.Lines.New();
-        Doc.Close();
+        BindSubscription(Subscriber);
+        Source.ReadPicture();
+        UnbindSubscription(Subscriber);
+        CheckAndRemove(EmptyId, 'Empty picture');
+    end;
 
-        if (AfterHeader <>
-                '[Cell1][Cell2][Cell3][Cell4][Cell5][Cell6]' +
-                '[Cell1,Edited][Cell2,Edited][Cell3,Edited][Cell4,Edited][Cell5,Edited][Cell6,Edited]' +
-                '[Cell1,Flag][Cell2,Flag][Cell3,Flag][Cell4,Flag][Cell5,Flag][Cell6,Flag]') or
-           (AtFirst <> '') or (AtSecond <> '')
-        then
-            Error('Resolver after header [%1], first line [%2], second line [%3].', AfterHeader, AtFirst, AtSecond);
-        Line.SetRange(Parent, 'D01');
-        if Line.Count() <> 2 then
-            Error('Expected two lines, got %1.', Line.Count());
-        Line.FindFirst();
-        if Line.Flag1 or Line.Flag2 or (Line.Entry1 <> 10) or (Line.Entry2 <> 10) then
-            Error('First line amounts were %1 and %2.', Line.Entry1, Line.Entry2);
-        Line.FindLast();
-        if Line.Flag1 or Line.Flag2 or (Line.Entry1 <> 20) or (Line.Entry2 <> 20) then
-            Error('Second line amounts were %1 and %2.', Line.Entry1, Line.Entry2);
+    [Test]
+    procedure Record_Insert_NullGuidDescription_ReadsBack()
+    var
+        Row: Record "Tenant Media";
+        EmptyId: Guid;
+    begin
+        Initialize();
+        Row.Init();
+        Row.ID := EmptyId;
+        Row.Description := 'Empty key';
+        Row.Insert(false);
+        if not IsNullGuid(Row.ID) then
+            Error('Insert changed the null ID.');
+        CheckAndRemove(EmptyId, 'Empty key');
+    end;
+
+    [Test]
+    procedure Record_Insert_NonNullGuidDescription_ReadsBack()
+    var
+        Row: Record "Tenant Media";
+        KeyId: Guid;
+    begin
+        Initialize();
+        KeyId := CreateGuid();
+        Row.Init();
+        Row.ID := KeyId;
+        Row.Description := 'Assigned key';
+        Row.Insert(false);
+        Row.TestField(ID, KeyId);
+        CheckAndRemove(KeyId, 'Assigned key');
     end;
 
     local procedure Initialize()
     var
-        Header: Record "REC Mixed Header";
-        Line: Record "REC Mixed Line";
+        Row: Record "Tenant Media";
+        EmptyId: Guid;
     begin
-        Line.DeleteAll();
-        Header.DeleteAll();
+        if Row.Get(EmptyId) then
+            Error('The null key was already present before the test.');
+    end;
+
+    local procedure CheckAndRemove(KeyId: Guid; Expected: Text)
+    var
+        Row: Record "Tenant Media";
+    begin
+        Row.Get(KeyId);
+        Row.TestField(ID, KeyId);
+        Row.TestField(Description, Expected);
+        Row.Delete();
+        if Row.Get(KeyId) then
+            Error('The deleted key still exists.');
     end;
 }
