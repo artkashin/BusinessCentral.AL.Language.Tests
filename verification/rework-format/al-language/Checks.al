@@ -23,6 +23,16 @@ table 69986 "TM Empty Source"
     begin
     end;
 
+    [IntegrationEvent(false, false)]
+    local procedure OnCheckPicture(var Source: Record "TM Empty Source"; var Seen: Boolean)
+    begin
+    end;
+
+    procedure CheckPicture(var Seen: Boolean)
+    begin
+        OnCheckPicture(Rec, Seen);
+    end;
+
     procedure ReadPicture()
     begin
         OnReadPicture(Rec);
@@ -50,10 +60,49 @@ codeunit 69987 "TM Empty Subscriber"
     end;
 }
 
+// local object: read the stored row from a separate, automatically bound subscriber.
+codeunit 69988 "TM Check Empty Content"
+{
+    [EventSubscriber(ObjectType::Table, Database::"TM Empty Source", 'OnCheckPicture', '', false, false)]
+    local procedure ReadStoredPicture(var Source: Record "TM Empty Source"; var Seen: Boolean)
+    var
+        Row: Record "Tenant Media";
+    begin
+        Row.Get(Source.Picture.MediaId());
+        Row.TestField(Description, 'Empty picture');
+        Row.TestField(Width, 0);
+        Row.TestField(Height, 0);
+        Row.CalcFields(Content);
+        if Row.Content.HasValue() then
+            Error('Unexpected stored content.');
+        if Row.Content.Length() <> 0 then
+            Error('Expected zero bytes.');
+        Seen := true;
+    end;
+}
+
 codeunit 51883 "TM Empty ID Tests"
 {
     Subtype = Test;
     TestPermissions = Disabled;
+
+    [Test]
+    procedure Record_CalcFields_NullMediaIdSubscriber_ContentEmpty()
+    var
+        Source: Record "TM Empty Source";
+        Subscriber: Codeunit "TM Empty Subscriber";
+        EmptyId: Guid;
+        Seen: Boolean;
+    begin
+        Initialize();
+        BindSubscription(Subscriber);
+        Source.ReadPicture();
+        Source.CheckPicture(Seen);
+        UnbindSubscription(Subscriber);
+        if not Seen then
+            Error('The reader did not run.');
+        CheckAndRemove(EmptyId, 'Empty picture');
+    end;
 
     [Test]
     procedure Record_Insert_EmptyMediaIdSubscriber_ReadsBack()
