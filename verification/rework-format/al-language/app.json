@@ -1,6 +1,6 @@
 {
-  "id": "2116342c-04dd-41d6-93f7-7a0c7a811582",
-  "name": "Table Membership and Enum",
+  "id": "b11c59a7-6c8c-4365-8d94-a9d791351ea6",
+  "name": "Saved Document Part Tests",
   "publisher": "Neutral Fixtures",
   "version": "1.0.0.0",
   "runtime": "16.0",
@@ -8,12 +8,12 @@
   "dependencies": [],
   "idRanges": [
     {
-      "from": 69981,
-      "to": 69984
+      "from": 59060,
+      "to": 59071
     },
     {
-      "from": 51883,
-      "to": 51883
+      "from": 69977,
+      "to": 69999
     }
   ]
 }
